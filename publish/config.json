@@ -37,7 +37,7 @@
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
     "IntervalSec": 300,
     "Shuffle": false,
-    "StaticFile": "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\250d54e3774f51a0bc83b34109ec4a5f4c905a46d9bc84ea63aee2c84136ff17.mp4",
+    "StaticFile": "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\2488500 - Callie Manyakis Marie Splatoon Squid_Sisters animated.gif",
     "VideoFps": 0,
     "FpsCap": 60,
     "FfmpegPath": "",
@@ -250,6 +250,14 @@
         "Y": 71,
         "W": 1128,
         "H": 846,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\2488500 - Callie Manyakis Marie Splatoon Squid_Sisters animated.gif": {
+        "Enabled": true,
+        "X": 33,
+        "Y": 0,
+        "W": 1333,
+        "H": 1000,
         "Ver": 2
       }
     },
