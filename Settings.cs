@@ -60,8 +60,10 @@ public class MediaSettings
     public string Folder { get; set; } = "";
     public int IntervalSec { get; set; } = 10;
     public bool Shuffle { get; set; }
-    /// <summary>Несменное медиа: путь к файлу (картинка / GIF / видео).</summary>
-    public string StaticFile { get; set; } = "";
+    /// <summary>Несменное медиа: путь к файлу (картинка / GIF / видео).
+    /// Относительный путь разрешается от папки программы (ResolvePath),
+    /// поэтому пример переживает перенос релиза на другой диск.</summary>
+    public string StaticFile { get; set; } = "mediaoptimized\\example.fit.mp4";
     /// <summary>Частота кадров при извлечении видео (fps); 0 — как в оригинале.
     /// Значения выше 30 приводятся к 30 (устройство показывает ~30 fps; более
     /// быстрый источник прореживается при извлечении с сохранением длительности).</summary>
@@ -99,7 +101,7 @@ public class Preset
 
 public class AppConfig
 {
-    public string Mode { get; set; } = "dashboard"; // dashboard | media | static
+    public string Mode { get; set; } = "static"; // dashboard | media | static
     public int Brightness { get; set; } = 80;
     /// <summary>0..3 (умножить на 90 — градусы поворота картинки)</summary>
     public int Rotation { get; set; } = 0;
@@ -195,6 +197,17 @@ public class AppConfig
             FrameBudgetMB = Media.FrameBudgetMB,
         };
         return JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    /// <summary>Относительный медиа-путь (папка / файл) разрешается от папки
+    /// программы, абсолютный — возвращается как есть.</summary>
+    public string ResolvePath(string p)
+    {
+        p = (p ?? "").Trim().Trim('"');
+        if (p.Length == 0) return p;
+        return System.IO.Path.IsPathRooted(p)
+            ? p
+            : System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDir, p));
     }
 
     /// <summary>Папка для оптимизированных копий: всегда внутри папки программы

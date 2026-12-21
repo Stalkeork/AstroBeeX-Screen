@@ -100,8 +100,8 @@ public partial class MainWindow : Window
         QualityValue.Text = ((int)Config.JpegQuality).ToString();
         RotationBox.SelectedIndex = Math.Clamp(Config.Rotation, 0, 3);
 
-        MediaFolderBox.Text = Config.Media.Folder;
-        StaticFileBox.Text = Config.Media.StaticFile;
+        MediaFolderBox.Text = Config.ResolvePath(Config.Media.Folder);
+        StaticFileBox.Text = Config.ResolvePath(Config.Media.StaticFile);
         MediaIntervalBox.SelectedIndex = Array.FindIndex(IntervalValues, v => v == Config.Media.IntervalSec);
         if (MediaIntervalBox.SelectedIndex < 0) MediaIntervalBox.SelectedIndex = 1;
         MediaShuffle.IsChecked = Config.Media.Shuffle;
@@ -522,7 +522,8 @@ public partial class MainWindow : Window
         {
             Filter = Loc.T("Медиа и видео|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.mkv;*.webm;*.avi;*.mov|Все файлы|*.*")
         };
-        if (File.Exists(Config.Media.StaticFile)) dlg.FileName = Config.Media.StaticFile;
+        var initFile = Config.ResolvePath(Config.Media.StaticFile);
+        if (File.Exists(initFile)) dlg.FileName = initFile;
         if (dlg.ShowDialog(this) == true)
         {
             StaticFileBox.Text = dlg.FileName;
@@ -557,7 +558,8 @@ public partial class MainWindow : Window
 
     private void CropWindow_Click(object sender, RoutedEventArgs e)
     {
-        string? initial = File.Exists(Config.Media.StaticFile) ? Config.Media.StaticFile : null;
+        var initialFile = Config.ResolvePath(Config.Media.StaticFile);
+        string? initial = File.Exists(initialFile) ? initialFile : null;
         var win = new MediaCropWindow(Config, initial) { Owner = this };
         win.Saved += () =>
         {

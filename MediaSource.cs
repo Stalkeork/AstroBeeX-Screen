@@ -103,7 +103,7 @@ public sealed class MediaSource
         _items.Clear(); _cache.Clear(); _lru.Clear();
         _itemIndex = -1; _frameIndex = 0;
 
-        var folder = cfg.Media.Folder;
+        var folder = cfg.ResolvePath(cfg.Media.Folder);
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) { Log.Info($"Media: папка не найдена: '{folder}'"); onReady?.Invoke(); return; }
 
         var files = Directory.EnumerateFiles(folder)
@@ -126,7 +126,7 @@ public sealed class MediaSource
         _items.Clear(); _cache.Clear(); _lru.Clear();
         _itemIndex = -1; _frameIndex = 0;
 
-        var file = cfg.Media.StaticFile;
+        var file = cfg.ResolvePath(cfg.Media.StaticFile);
         if (string.IsNullOrWhiteSpace(file) || !File.Exists(file)) { onReady?.Invoke(); return; }
         _items.Add(file);
         LoadItem(0, onReady);
