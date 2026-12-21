@@ -400,9 +400,13 @@ public sealed class ScreenController : IDisposable
             _animSource = _media.Source;
             _lastTickTime = DateTime.Now;
         }
-        if (Config.Mode == "media" && !_media.IsAnimated)
+        // смена каждые IntervalSec работает и для анимаций: видео/гиф
+        // показываются столько же, сколько картинка, потом AdvanceToNext
+        // (иначе папка из одного looping-видео никогда не переключалась)
+        if (Config.Mode == "media")
         {
-            _slideshowTimer!.Interval = TimeSpan.FromSeconds(Math.Clamp(Config.Media.IntervalSec, 2, 3600));
+            _slideshowTimer!.Stop();
+            _slideshowTimer.Interval = TimeSpan.FromSeconds(Math.Clamp(Config.Media.IntervalSec, 2, 3600));
             _slideshowTimer.Start();
         }
     }
