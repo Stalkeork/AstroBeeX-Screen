@@ -89,7 +89,7 @@ public sealed class ScreenController : IDisposable
         if (Interlocked.Exchange(ref _connecting, 1) == 1) return;
         try
         {
-            StatusChanged?.Invoke("Подключение к экрану…");
+            StatusChanged?.Invoke(Loc.T("Подключение к экрану…"));
             string? port = null;
             await Task.Run(() =>
             {
@@ -134,7 +134,7 @@ public sealed class ScreenController : IDisposable
         if (_screenReady)
         {
             Log.Info($"LCD: статус — подключено {_lcd.PortName}, яркость={_lcd.DeviceBrightness}, угол={_lcd.DeviceAngle}");
-            StatusChanged?.Invoke($"Подключено: {_lcd.PortName} @115200" +
+            StatusChanged?.Invoke((Loc.IsEn ? $"Connected: {_lcd.PortName} @115200" : $"Подключено: {_lcd.PortName} @115200") +
                 (_lcd.Firmware.Length > 0 ? $" · { _lcd.Firmware}" : ""));
             ConnectionChanged?.Invoke(true);
             // Яркость — на устройство. Угол устройства нормализуем в 0:
@@ -149,7 +149,7 @@ public sealed class ScreenController : IDisposable
         else
         {
             Log.Info("LCD: экран не найден, повторное подключение через 5 с");
-            StatusChanged?.Invoke("Экран не найден. Повтор через 5 секунд…");
+            StatusChanged?.Invoke(Loc.T("Экран не найден. Повтор через 5 секунд…"));
             ConnectionChanged?.Invoke(false);
         }
     }

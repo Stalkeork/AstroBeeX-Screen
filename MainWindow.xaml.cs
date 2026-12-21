@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _controller = controller;
+        // при старте с английским языком переводим статические надписи XAML
+        Loaded += (_, _) => { if (Loc.IsEn) Loc.ApplyTo(this); };
 
         _controller.StatusChanged += status => Dispatcher.BeginInvoke(() => StatusText.Text = status);
         _controller.ConnectionChanged += ok => Dispatcher.BeginInvoke(() =>
@@ -99,6 +101,21 @@ public partial class MainWindow : Window
 
         InitPresetBox();
         AutoStartCheck.IsChecked = IsAutoStartEnabled();
+
+        LangBox.SelectedIndex = Loc.IsEn ? 1 : 0;
+        Loc.Changed += RebuildLocalizedUi;
+    }
+
+    /// <summary>Перестроить карточки элементов и статус под новый язык.</summary>
+    private void RebuildLocalizedUi() => BuildElementRows();
+
+    private void Lang_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing) return;
+        var lang = LangBox.SelectedIndex == 1 ? "en" : "ru";
+        Config.Language = lang;
+        Config.Save();
+        Loc.SetLang(lang);
     }
 
     // ---------- Мониторинг: комбинируемые элементы ----------
@@ -141,7 +158,7 @@ public partial class MainWindow : Window
             Grid.SetRow(c, row); Grid.SetColumn(c, col); grid.Children.Add(c);
         }
 
-        var enabled = new CheckBox { IsChecked = g.Enabled, Content = "Показ.", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var enabled = new CheckBox { IsChecked = g.Enabled, Content = Loc.T("Показ."), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         enabled.Checked += (_, _) => { g.Enabled = true; SaveGauge(g); };
         enabled.Unchecked += (_, _) => { g.Enabled = false; SaveGauge(g); };
         Set(enabled, 0, 0);
@@ -151,22 +168,22 @@ public partial class MainWindow : Window
         Set(metric, 0, 1);
 
         var style = new ComboBox { Width = 120, Margin = new Thickness(0, 0, 4, 0) };
-        foreach (var s in DashboardRenderer.StyleNames) style.Items.Add(s);
+        foreach (var s in DashboardRenderer.StyleNames) style.Items.Add(Loc.T(s));
         style.SelectedIndex = Math.Clamp(g.Style, 0, DashboardRenderer.StyleNames.Length - 1);
         style.SelectionChanged += (_, _) => { g.Style = Math.Max(0, style.SelectedIndex); SaveGauge(g); };
         Set(style, 0, 2);
 
-        var noText = new CheckBox { IsChecked = g.HideText, Content = "без текста", ToolTip = "Рисовать только форму шкалы, без цифр и подписи", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
+        var noText = new CheckBox { IsChecked = g.HideText, Content = Loc.T("без текста"), ToolTip = Loc.T("Рисовать только форму шкалы, без цифр и подписи"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
         noText.Checked += (_, _) => { g.HideText = true; SaveGauge(g); };
         noText.Unchecked += (_, _) => { g.HideText = false; SaveGauge(g); };
         Set(noText, 0, 3);
 
-        var del = new Button { Content = "✕", ToolTip = "Удалить элемент", Padding = new Thickness(6, 2, 6, 2) };
+        var del = new Button { Content = "✕", ToolTip = Loc.T("Удалить элемент"), Padding = new Thickness(6, 2, 6, 2) };
         del.Click += (_, _) => { Config.Gauges.Remove(g); Config.Save(); BuildElementRows(); _controller.Refresh(); };
         Set(del, 0, 5);
 
         var color = new ComboBox { Width = 110, Margin = new Thickness(0, 2, 4, 0) };
-        foreach (var (hex, name) in ColorPresets) color.Items.Add(new ComboBoxItem { Content = $"{name} ({hex})" });
+        foreach (var (hex, name) in ColorPresets) color.Items.Add(new ComboBoxItem { Content = $"{Loc.T(name)} ({hex})" });
         SelectColor(color, g.Color);
         color.SelectionChanged += (_, _) =>
         {
@@ -176,7 +193,7 @@ public partial class MainWindow : Window
         };
         Set(color, 1, 0);
 
-        var temp = new CheckBox { IsChecked = g.ShowTemp, Content = "t°", ToolTip = "Температура", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var temp = new CheckBox { IsChecked = g.ShowTemp, Content = "t°", ToolTip = Loc.T("Температура"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         temp.Checked += (_, _) => { g.ShowTemp = true; SaveGauge(g); };
         temp.Unchecked += (_, _) => { g.ShowTemp = false; SaveGauge(g); };
         Set(temp, 1, 1);
@@ -207,12 +224,12 @@ public partial class MainWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 4, 0),
         };
-        tune.Children.Add(MkLabel("интенс."));
-        tune.Children.Add(MkSlider(0, 100, Math.Clamp(g.FillOpacity, 0, 100), "Интенсивность заправки шкалы (прозрачность)", v => { g.FillOpacity = (int)v; SaveGauge(g); }));
-        tune.Children.Add(MkLabel("яркость"));
-        tune.Children.Add(MkSlider(0, 200, Math.Clamp(g.Brightness, 0, 200), "Яркость цвета шкалы", v => { g.Brightness = (int)v; SaveGauge(g); }));
-        tune.Children.Add(MkLabel("размер"));
-        tune.Children.Add(MkSlider(50, 150, Math.Clamp(g.Scale, 50, 150), "Размер шкалы, % от базового", v => { g.Scale = (int)v; SaveGauge(g); }));
+        tune.Children.Add(MkLabel(Loc.T("интенс.")));
+        tune.Children.Add(MkSlider(0, 100, Math.Clamp(g.FillOpacity, 0, 100), Loc.T("Интенсивность заправки шкалы (прозрачность)"), v => { g.FillOpacity = (int)v; SaveGauge(g); }));
+        tune.Children.Add(MkLabel(Loc.T("яркость")));
+        tune.Children.Add(MkSlider(0, 200, Math.Clamp(g.Brightness, 0, 200), Loc.T("Яркость цвета шкалы"), v => { g.Brightness = (int)v; SaveGauge(g); }));
+        tune.Children.Add(MkLabel(Loc.T("размер")));
+        tune.Children.Add(MkSlider(50, 150, Math.Clamp(g.Scale, 50, 150), Loc.T("Размер шкалы, % от базового"), v => { g.Scale = (int)v; SaveGauge(g); }));
         Grid.SetRow(tune, 2); Grid.SetColumn(tune, 0); Grid.SetColumnSpan(tune, 6);
         grid.Children.Add(tune);
 
@@ -372,7 +389,7 @@ public partial class MainWindow : Window
         RamLiveValue.Text = ram.UsagePercent >= 0 ? $"{ram.UsagePercent}%" : "—";
         CpuInfoText.Text = string.IsNullOrEmpty(cpu.Name) ? "" : $"CPU: {ShortName(cpu.Name)}";
         GpuInfoText.Text = string.IsNullOrEmpty(gpu.Name) ? "" : $"GPU: {ShortName(gpu.Name)}";
-        RamInfoText.Text = ram.TotalMb > 0 ? $"RAM: {ram.UsedMb}/{ram.TotalMb} МБ" : "";
+        RamInfoText.Text = ram.TotalMb > 0 ? $"RAM: {ram.UsedMb}/{ram.TotalMb} {Loc.T("МБ")}" : "";
     }
 
     private static string ShortName(string name)
@@ -484,7 +501,7 @@ public partial class MainWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Filter = "Медиа и видео|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.mkv;*.webm;*.avi;*.mov|Все файлы|*.*"
+            Filter = Loc.T("Медиа и видео|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.mkv;*.webm;*.avi;*.mov|Все файлы|*.*")
         };
         if (File.Exists(Config.Media.StaticFile)) dlg.FileName = Config.Media.StaticFile;
         if (dlg.ShowDialog(this) == true)
@@ -660,11 +677,27 @@ public partial class MainWindow : Window
         ((App)Application.Current).ExitApp();
     }
 
+    /// <summary>Гиперссылка, открывающая URL в браузере по умолчанию.</summary>
+    private static Hyperlink MakeLink(string text, string url)
+    {
+        var h = new Hyperlink(new Run(text))
+        {
+            Foreground = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA)),
+            FontWeight = FontWeights.Bold,
+        };
+        h.RequestNavigate += (_, ev) =>
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ev.Uri.AbsoluteUri) { UseShellExecute = true }); }
+            catch { /* браузер недоступен — молча игнорируем */ }
+        };
+        return h;
+    }
+
     private void InfoLink_Click(object sender, MouseButtonEventArgs e)
     {
         var about = new Window
         {
-            Title = "Информация",
+            Title = Loc.T("Информация"),
             Width = 430,
             SizeToContent = SizeToContent.Height,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -690,26 +723,25 @@ public partial class MainWindow : Window
         }
 
         Add("AstroBeeX Screen", 17, new SolidColorBrush(Color.FromRgb(0x35, 0xC6, 0xFF)), true, new Thickness(0, 0, 0, 4));
-        Add("экран кулера", 12, new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)), false, new Thickness(0, 0, 0, 12));
-        Add("Лёгкая программа для вывода картинок, GIF и видео, а также метрик " +
-            "CPU / GPU / RAM / VRAM на экранчик кулера (Jungle Leopard Astroshel V2G, " +
-            "подключение по USB). Альтернатива оригинальной JungleLeopard: свой конвертер " +
-            "медиа, пресеты, киберпанк-интерфейс настроек.", 12, new SolidColorBrush(Color.FromRgb(0xC9, 0xD1, 0xDA)));
-        Add("Версия 1.0.0", 11, new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)), false, new Thickness(0, 4, 0, 12));
+        Add(Loc.T("экран кулера"), 12, new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)), false, new Thickness(0, 0, 0, 12));
+        Add(Loc.T("Лёгкая программа для вывода картинок, GIF и видео, а также метрик ") +
+            Loc.T("CPU / GPU / RAM / VRAM на экранчик кулера (Jungle Leopard Astroshel V2G, ") +
+            Loc.T("подключение по USB). Альтернатива оригинальной JungleLeopard: свой конвертер ") +
+            Loc.T("медиа, пресеты, киберпанк-интерфейс настроек."),
+            12, new SolidColorBrush(Color.FromRgb(0xC9, 0xD1, 0xDA)));
+        Add(Loc.T("Версия 1.0.0"), 11, new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)), false, new Thickness(0, 4, 0, 12));
 
         var authorLine = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) };
-        var authorRun = new Run("Автор: ") { Foreground = new SolidColorBrush(Color.FromRgb(0xC9, 0xD1, 0xDA)) };
-        var nameRun = new Run("Stalkeork") { Foreground = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA)), FontWeight = FontWeights.Bold };
-        authorLine.Inlines.Add(authorRun);
-        authorLine.Inlines.Add(nameRun);
+        authorLine.Inlines.Add(new Run(Loc.T("Автор: ")) { Foreground = new SolidColorBrush(Color.FromRgb(0xC9, 0xD1, 0xDA)) });
+        authorLine.Inlines.Add(MakeLink("Stalkeork", "https://github.com/Stalkeork"));
         panel.Children.Add(authorLine);
 
         var modelLine = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) };
-        modelLine.Inlines.Add(new Run("qwen4 35b a4b") { Foreground = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA)), FontWeight = FontWeights.Bold });
-        modelLine.Inlines.Add(new Run(" — локальная модель") { Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)) });
+        modelLine.Inlines.Add(MakeLink("qwen4 35b a3b", "https://huggingface.co/Qwen/Qwen4-35B-A3B"));
+        modelLine.Inlines.Add(new Run(Loc.T(" — локальная модель")) { Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)) });
         panel.Children.Add(modelLine);
 
-        var closeBtn = new Button { Content = "Закрыть", Padding = new Thickness(16, 4, 16, 4), HorizontalAlignment = HorizontalAlignment.Right };
+        var closeBtn = new Button { Content = Loc.T("Закрыть"), Padding = new Thickness(16, 4, 16, 4), HorizontalAlignment = HorizontalAlignment.Right };
         closeBtn.Click += (_, _) => about.Close();
         panel.Children.Add(closeBtn);
 

@@ -109,6 +109,8 @@ public class AppConfig
     public bool StartWithWindows { get; set; }
     /// <summary>Совместный режим: метрики поверх медиа-фонa.</summary>
     public bool Overlay { get; set; }
+    /// <summary>Язык интерфейса: "ru" или "en".</summary>
+    public string Language { get; set; } = "ru";
     public GaugeSettings Cpu { get; set; } = new() { Enabled = true, GridX = 0, GridY = 0 };
     public GaugeSettings Gpu { get; set; } = new() { Enabled = true, GridX = 2, GridY = 0, Color = "#35C6FF" };
     public GaugeSettings Ram { get; set; } = new() { Enabled = false, GridX = 1, GridY = 0, Color = "#4ADE80" };

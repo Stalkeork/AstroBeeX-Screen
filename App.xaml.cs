@@ -10,6 +10,8 @@ public partial class App : Application
 {
     private static Mutex? _mutex;
     private WinForms.NotifyIcon? _tray;
+    private WinForms.ToolStripMenuItem? _trayOpenItem;
+    private WinForms.ToolStripMenuItem? _trayQuitItem;
     private MainWindow? _main;
     public ScreenController Controller { get; private set; } = null!;
 
@@ -26,6 +28,7 @@ public partial class App : Application
         }
 
         var config = AppConfig.Load();
+        Loc.Lang = config.Language == "en" ? "en" : "ru";
         Controller = new ScreenController(config);
 
         if (e.Args.Contains("--test", StringComparer.OrdinalIgnoreCase))
@@ -109,18 +112,29 @@ public partial class App : Application
         _tray = new WinForms.NotifyIcon
         {
             Icon = CreateTrayIcon(),
-            Text = "AstroBeeX Screen — экран кулера",
+            Text = Loc.T("AstroBeeX Screen — экран кулера"),
             Visible = true,
         };
         var menu = new WinForms.ContextMenuStrip();
-        var open = new WinForms.ToolStripMenuItem("Открыть");
+        var open = new WinForms.ToolStripMenuItem(Loc.T("Открыть"));
         open.Click += (_, _) => ShowWindow();
-        var quit = new WinForms.ToolStripMenuItem("Выход");
+        var quit = new WinForms.ToolStripMenuItem(Loc.T("Выход"));
         quit.Click += (_, _) => ExitApp();
         menu.Items.Add(open);
         menu.Items.Add(quit);
+        _trayOpenItem = open;
+        _trayQuitItem = quit;
+        Loc.Changed += UpdateTrayText;
         _tray.ContextMenuStrip = menu;
         _tray.MouseDoubleClick += (_, _) => ShowWindow();
+    }
+
+    /// <summary>Обновить текст трея после смены языка.</summary>
+    private void UpdateTrayText()
+    {
+        if (_tray != null) _tray.Text = Loc.T("AstroBeeX Screen — экран кулера");
+        if (_trayOpenItem != null) _trayOpenItem.Text = Loc.T("Открыть");
+        if (_trayQuitItem != null) _trayQuitItem.Text = Loc.T("Выход");
     }
 
     private void ShowWindow()

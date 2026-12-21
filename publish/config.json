@@ -6,6 +6,7 @@
   "ComPort": "auto",
   "StartWithWindows": false,
   "Overlay": true,
+  "Language": "ru",
   "Cpu": {
     "Enabled": true,
     "Style": 6,

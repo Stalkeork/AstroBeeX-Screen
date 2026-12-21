@@ -39,6 +39,7 @@ public partial class MediaCropWindow : Window
         _cfg = cfg;
         InitQualitySlider();
         InitSelectors();
+        Loaded += (_, _) => { if (Loc.IsEn) Loc.ApplyTo(this); };
 
         // перерисовка области после раскладки и при ресайзе окна —
         // иначе маркеры рисуются в нулевой laid-out-области
@@ -84,7 +85,7 @@ public partial class MediaCropWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Filter = "Медиа и видео|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.mkv;*.webm;*.avi;*.mov|Все файлы|*.*"
+            Filter = Loc.T("Медиа и видео|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.mkv;*.webm;*.avi;*.mov|Все файлы|*.*")
         };
         if (Directory.Exists(_cfg.Media.Folder)) dlg.InitialDirectory = _cfg.Media.Folder;
         if (dlg.ShowDialog(this) == true) LoadFile(dlg.FileName);
@@ -325,7 +326,8 @@ public partial class MediaCropWindow : Window
         _cfg.Media.Crops[file] = crop;
         _cfg.Save();
         SetStatus(full ? "Область сброшена: весь кадр."
-                       : $"Область сохранена: {crop.W}×{crop.H} + {crop.X},{crop.Y}");
+                       : (Loc.IsEn ? $"Area saved: {crop.W}×{crop.H} + {crop.X},{crop.Y}"
+                                   : $"Область сохранена: {crop.W}×{crop.H} + {crop.X},{crop.Y}"));
         Saved?.Invoke();
     }
 
@@ -548,7 +550,9 @@ public partial class MediaCropWindow : Window
         if (cap == _cfg.Media.FpsCap) return;
         _cfg.Media.FpsCap = cap;
         _cfg.Save();
-        SetStatus($"Потолок {cap} fps. Кэш под новый темп создастся при конвертации/загрузке видео заново.");
+        SetStatus(Loc.IsEn
+            ? $"Cap {cap} fps. The cache for the new rate is rebuilt on the next video conversion/load."
+            : $"Потолок {cap} fps. Кэш под новый темп создастся при конвертации/загрузке видео заново.");
     }
 
     // ---------- сохранение / конвертация ----------
@@ -569,7 +573,9 @@ public partial class MediaCropWindow : Window
         };
         _cfg.Media.Crops[file] = crop;
         _cfg.Save();
-        SetStatus(full ? "Область сброшена: весь кадр." : $"Область сохранена: {crop.W}×{crop.H} + {crop.X},{crop.Y}");
+        SetStatus(full ? "Область сброшена: весь кадр."
+                     : (Loc.IsEn ? $"Area saved: {crop.W}×{crop.H} + {crop.X},{crop.Y}"
+                                 : $"Область сохранена: {crop.W}×{crop.H} + {crop.X},{crop.Y}"));
         Saved?.Invoke();
     }
 
@@ -600,10 +606,10 @@ public partial class MediaCropWindow : Window
             int n = Directory.GetFiles(dir, "f_*.jpg").Length;
             if (!full) { _cfg.Media.Crops[file] = crop!; }
             _cfg.Save();
-            SetStatus($"Готово: {n} кадров в кэше.");
+            SetStatus(Loc.IsEn ? $"Done: {n} frames cached." : $"Готово: {n} кадров в кэше.");
             Saved?.Invoke();
         }
-        else SetStatus("Ошибка: " + err);
+        else SetStatus(Loc.T("Ошибка: ") + err);
     }
 
     /// <summary>Создаёт оптимизированную копию в папку mediaoptimized:
@@ -657,8 +663,8 @@ public partial class MediaCropWindow : Window
                 }
                 else
                 {
-                    SetStatus("Ошибка конвертации (" +
-                        (okFull ? "копия fit" : "копия full") + "). Смотрите astrobeexscreen.log");
+                    SetStatus(Loc.T("Ошибка конвертации (") +
+                        Loc.T(okFull ? "копия fit" : "копия full") + Loc.T("). Смотрите astrobeexscreen.log"));
                 }
             });
         });
@@ -695,7 +701,9 @@ public partial class MediaCropWindow : Window
                 FitButton.IsEnabled = true;
                 if (okFit)
                 {
-                    SetStatus($"Готово: {Path.GetFileName(fit)} ({new FileInfo(fit).Length / 1024} КБ) → {outDir}");
+                    SetStatus(Loc.IsEn
+                        ? $"Done: {Path.GetFileName(fit)} ({new FileInfo(fit).Length / 1024} KB) → {outDir}"
+                        : $"Готово: {Path.GetFileName(fit)} ({new FileInfo(fit).Length / 1024} КБ) → {outDir}");
                     Saved?.Invoke();
                 }
                 else
@@ -704,7 +712,7 @@ public partial class MediaCropWindow : Window
         });
     }
 
-    private void SetStatus(string text) => CropStatus.Text = text;
+    private void SetStatus(string text) => CropStatus.Text = Loc.T(text);
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }
