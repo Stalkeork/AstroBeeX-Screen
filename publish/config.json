@@ -74,8 +74,8 @@
       "Position": 1,
       "GridX": 3,
       "GridY": 2,
-      "FreeX": 48,
-      "FreeY": 25
+      "FreeX": 45,
+      "FreeY": 18
     },
     {
       "Enabled": true,
@@ -88,8 +88,8 @@
       "Position": 0,
       "GridX": 3,
       "GridY": 1,
-      "FreeX": 25,
-      "FreeY": 192
+      "FreeX": 139,
+      "FreeY": 179
     },
     {
       "Enabled": true,
@@ -102,8 +102,8 @@
       "Position": 0,
       "GridX": -1,
       "GridY": -1,
-      "FreeX": 275,
-      "FreeY": 49
+      "FreeX": 41,
+      "FreeY": 158
     }
   ],
   "Media": {
