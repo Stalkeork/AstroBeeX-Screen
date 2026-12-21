@@ -85,14 +85,16 @@ public static class DashboardRenderer
     }
 
     /// <summary>Центр значка: свободная позиция в пикселях панели (320x240),
-    /// отмасштабирована под холст и прижата к краям.</summary>
+    /// отмасштабирована под холст. Жёсткого «внутрь» нет: центр может уйти за
+    /// край на треть размера шкалы — элемент ставится вплотную к краю и
+    /// частично за ним.</summary>
     private static Point SlotCenter(GaugeSettings g, int slot, int w, int h)
     {
         double cx = g.PX * w / (double)PanelW;
         double cy = g.PY * h / (double)PanelH;
-        double half = slot / 2.0 + 4;
-        cx = Math.Clamp(cx, half, w - half);
-        cy = Math.Clamp(cy, half, h - half);
+        double over = slot / 3.0;
+        cx = Math.Clamp(cx, -over, w + over);
+        cy = Math.Clamp(cy, -over, h + over);
         return new Point(cx, cy);
     }
 
