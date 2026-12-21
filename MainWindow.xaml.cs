@@ -128,6 +128,7 @@ public partial class MainWindow : Window
     private UIElement MakeElementRow(GaugeSettings g)
     {
         var frame = new CyberFrame { Accent = DashboardRenderer.ParseColor(g.Color, Colors.Cyan) };
+        frame.SetValue(CyberFrame.GroupProperty, "Мониторинг");
         var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
         for (int c = 0; c < 6; c++)
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = c == 4 ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });

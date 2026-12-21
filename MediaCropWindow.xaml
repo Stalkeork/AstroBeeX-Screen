@@ -34,7 +34,7 @@
 
         <!-- превью в кибер-рамке (акцент — цвет выделения не фиксирован,
              рамка декоративная) -->
-        <cy:CyberFrame Grid.Row="1" Margin="0,8" Accent="#35C6FF">
+        <cy:CyberFrame Grid.Row="1" Margin="0,8" Accent="#35C6FF" Group="Конвертер">
             <Border Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1"
                     MouseWheel="Preview_MouseWheel">
                 <Grid>
@@ -45,7 +45,7 @@
         </cy:CyberFrame>
 
         <!-- все настройки и действия — в одной кибер-рамке -->
-        <cy:CyberFrame Grid.Row="2" Margin="0,8,0,0" Accent="#FF6B35">
+        <cy:CyberFrame Grid.Row="2" Margin="0,8,0,0" Accent="#FF6B35" Group="Конвертер">
             <StackPanel>
                 <DockPanel Margin="0,2,0,0">
                     <TextBlock Text="Качество копий" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="0,0,8,0"/>

@@ -51,7 +51,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Левая колонка: превью и подключение -->
-        <cy:CyberFrame Grid.Column="0" Margin="0,0,12,0" Accent="#35C6FF">
+        <cy:CyberFrame Grid.Column="0" Margin="0,0,12,0" Accent="#35C6FF" Group="Левая колонка">
             <StackPanel Margin="4,8,4,6">
             <Border Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1"
                     Width="320" Height="240" HorizontalAlignment="Left">
@@ -124,7 +124,7 @@
         <!-- Правая колонка: настройки -->
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0,0,4,0">
-                <cy:CyberFrame Accent="#FF6B35" Margin="0,0,0,10">
+                <cy:CyberFrame Accent="#FF6B35" Margin="0,0,0,10" Group="Режимы">
                 <StackPanel Orientation="Horizontal" Margin="4,4,4,2">
                     <RadioButton x:Name="ModeDashboard" Content="Монитор CPU/GPU" GroupName="Mode"
                                  Checked="Mode_Changed"/>
@@ -134,8 +134,10 @@
                                  Checked="Mode_Changed"/>
                 </StackPanel>
 
-                </cy:CyberFrame><Expander Header="Мониторинг — элементы и раскладка" IsExpanded="True"
-                          Margin="0,0,0,10" Foreground="#E2E8F0" BorderBrush="#2A313B">
+                </cy:CyberFrame>
+                <cy:CyberFrame Accent="#8A939E" Margin="0,0,0,10" Group="Мониторинг">
+                <Expander Header="Мониторинг — элементы и раскладка" IsExpanded="True"
+                          Margin="0,2,0,2" Foreground="#E2E8F0" BorderBrush="#2A313B">
                     <StackPanel Margin="4,6,4,0">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                             <TextBlock x:Name="CpuLiveValue" Foreground="#E2E8F0" Margin="0,0,14,0"/>
@@ -155,8 +157,9 @@
                                    Text="Элементы комбинируются: несколько шкал одной метрики, в т.ч. «без текста». Значки двигаются мышкой, в том числе частично за краем панели; позиции сохраняются в пресет."/>
                     </StackPanel>
                 </Expander>
+                </cy:CyberFrame>
 
-                <cy:CyberFrame Accent="#4ADE80" Margin="0,0,0,10">
+                <cy:CyberFrame Accent="#4ADE80" Margin="0,0,0,10" Group="Медиа">
                 <Expander Header="Медиа" IsExpanded="True" Margin="0,0,0,10"
                           Foreground="#E2E8F0" BorderBrush="#2A313B">
                     <StackPanel Margin="4,6,4,0">
@@ -207,7 +210,7 @@
                 </Expander>
                 </cy:CyberFrame>
 
-                <cy:CyberFrame Accent="#B388FF" Margin="0,0,0,10">
+                <cy:CyberFrame Accent="#B388FF" Margin="0,0,0,10" Group="Пресеты">
                 <Expander Header="Пресеты" IsExpanded="True" Margin="0,0,0,10"
                           Foreground="#E2E8F0" BorderBrush="#2A313B">
                     <StackPanel Margin="4,6,4,0">
