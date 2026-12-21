@@ -14,6 +14,10 @@ public class GaugeSettings
     /// <summary>Шрифт вывода (Source установленного шрифта Windows);
     /// пусто / «Segoe UI» — системный.</summary>
     public string Font { get; set; } = "";
+    /// <summary>Метрика элемента списка Gauges: CPU / GPU / RAM.</summary>
+    public string Metric { get; set; } = "";
+    /// <summary>Рисовать только форму шкалы, без цифр и подписи.</summary>
+    public bool HideText { get; set; }
     /// <summary>Устарело: 0..3 (углы). Используется только для миграции на сетку.</summary>
     public int Position { get; set; }
     /// <summary>Сеточное позиционирование: столбец 0..3, строка 0..2. -1 = мигрировать из Position.</summary>
@@ -102,6 +106,9 @@ public class AppConfig
     public GaugeSettings Cpu { get; set; } = new() { Enabled = true, GridX = 0, GridY = 0 };
     public GaugeSettings Gpu { get; set; } = new() { Enabled = true, GridX = 2, GridY = 0, Color = "#35C6FF" };
     public GaugeSettings Ram { get; set; } = new() { Enabled = false, GridX = 1, GridY = 0, Color = "#4ADE80" };
+    /// <summary>Элементы монитора (комбинируемые: несколько шкал одной метрики).
+    /// Пустой список = легаси-конфиг: мигрируется из Cpu/Gpu/Ram.</summary>
+    public List<GaugeSettings> Gauges { get; set; } = new();
     public MediaSettings Media { get; set; } = new();
     public List<Preset> Presets { get; set; } = new();
 
@@ -123,7 +130,7 @@ public class AppConfig
                     Converters = { new JsonStringEnumConverter() },
                     PropertyNameCaseInsensitive = true,
                 });
-                if (cfg != null) return cfg;
+                if (cfg != null) { cfg.MigrateGauges(); return cfg; }
             }
         }
         catch { }
@@ -142,6 +149,15 @@ public class AppConfig
         catch { }
     }
 
+    /// <summary>Миграция легаси-конфигa: если список Gauges пуст, строим его
+    /// из фиксированных Cpu/Gpu/Ram (позиции и настройки сохраняются).</summary>
+    public void MigrateGauges()
+    {
+        if (Gauges.Count > 0) return;
+        Cpu.Metric = "CPU"; Gpu.Metric = "GPU"; Ram.Metric = "RAM";
+        Gauges = new List<GaugeSettings> { Cpu, Gpu, Ram };
+    }
+
     /// <summary>Снимок текущих настроек для пресета.</summary>
     public string Snapshot()
     {
@@ -155,6 +171,7 @@ public class AppConfig
             Cpu = Cpu,
             Gpu = Gpu,
             Ram = Ram,
+            Gauges = Gauges.ToList(),
         };
         copy.Media = new MediaSettings
         {
@@ -215,6 +232,7 @@ public class AppConfig
             Cpu = s.Cpu;
             Gpu = s.Gpu;
             Ram = s.Ram;
+            if (s.Gauges.Count > 0) Gauges = s.Gauges.ToList();
             Media.Folder = s.Media.Folder;
             Media.IntervalSec = s.Media.IntervalSec;
             Media.Shuffle = s.Media.Shuffle;

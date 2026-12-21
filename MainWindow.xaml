@@ -38,6 +38,9 @@
             <Setter Property="Margin" Value="4,3"/>
             <Setter Property="Padding" Value="10,4"/>
         </Style>
+        <DataTemplate x:Key="FontPreviewTemplate">
+            <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
+        </DataTemplate>
     </Window.Resources>
 
     <Grid Margin="12">
@@ -127,145 +130,31 @@
                                  Checked="Mode_Changed"/>
                 </StackPanel>
 
-                <GroupBox Header="CPU">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                <Expander Header="Мониторинг — элементы и раскладка" IsExpanded="True"
+                          Margin="0,0,0,10" Foreground="#E2E8F0" BorderBrush="#2A313B">
+                    <StackPanel Margin="4,6,4,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock x:Name="CpuLiveValue" Foreground="#E2E8F0" Margin="0,0,14,0"/>
+                            <TextBlock x:Name="GpuLiveValue" Foreground="#E2E8F0" Margin="0,0,14,0"/>
+                            <TextBlock x:Name="RamLiveValue" Foreground="#E2E8F0"/>
+                        </StackPanel>
+                        <StackPanel x:Name="ElementsHost"/>
+                        <Button Content="Добавить элемент" Click="AddElement_Click"
+                                HorizontalAlignment="Left" Margin="0,4"/>
 
-                        <CheckBox Grid.Row="0" Grid.Column="0" x:Name="CpuEnabled" Content="Показывать"
-                                  Checked="Cpu_Gauge_Changed" Unchecked="Cpu_Gauge_Changed"/>
-                        <CheckBox Grid.Row="0" Grid.Column="1" x:Name="CpuTemp" Content="Температура"
-                                  Checked="Cpu_Gauge_Changed" Unchecked="Cpu_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Стиль" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="1" Grid.Column="0" x:Name="CpuStyle" Margin="0,2"
-                                  SelectionChanged="Cpu_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Цвет" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CpuColor" Margin="0,2"
-                                  SelectionChanged="Cpu_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Загрузка" Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0" x:Name="CpuLiveValue" Foreground="#E2E8F0"
-                                   Margin="70,4,0,0"/>
-
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Шрифт" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" x:Name="CpuFont" Margin="0,2"
-                                  SelectionChanged="Cpu_Gauge_Changed">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </Grid>
-                </GroupBox>
-
-                <GroupBox Header="GPU">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <CheckBox Grid.Row="0" Grid.Column="0" x:Name="GpuEnabled" Content="Показывать"
-                                  Checked="Gpu_Gauge_Changed" Unchecked="Gpu_Gauge_Changed"/>
-                        <CheckBox Grid.Row="0" Grid.Column="1" x:Name="GpuTemp" Content="Температура"
-                                  Checked="Gpu_Gauge_Changed" Unchecked="Gpu_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Стиль" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="1" Grid.Column="0" x:Name="GpuStyle" Margin="0,2"
-                                  SelectionChanged="Gpu_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Цвет" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="GpuColor" Margin="0,2"
-                                  SelectionChanged="Gpu_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Загрузка" Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0" x:Name="GpuLiveValue" Foreground="#E2E8F0"
-                                   Margin="70,4,0,0"/>
-
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Шрифт" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" x:Name="GpuFont" Margin="0,2"
-                                  SelectionChanged="Gpu_Gauge_Changed">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </Grid>
-                </GroupBox>
-
-                <GroupBox Header="RAM">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <CheckBox Grid.Row="0" Grid.Column="0" x:Name="RamEnabled" Content="Показывать"
-                                  Checked="Ram_Gauge_Changed" Unchecked="Ram_Gauge_Changed"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Стиль" Style="{StaticResource LabelStyle}"/>
-                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="RamStyle" Margin="6,2,0,2"
-                                  SelectionChanged="Ram_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Цвет" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="1" Grid.Column="0" x:Name="RamColor" Margin="0,2"
-                                  SelectionChanged="Ram_Gauge_Changed"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Загрузка" Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RamLiveValue" Foreground="#E2E8F0"
-                                   Margin="70,4,0,0"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Шрифт" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
-                        <ComboBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" x:Name="RamFont" Margin="0,2"
-                                  SelectionChanged="Ram_Gauge_Changed">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </Grid>
-                </GroupBox>
-
-                <GroupBox Header="Раскладка — перетащите значки мышкой">
-                    <StackPanel>
                         <Border x:Name="LayoutHost" Background="#0B0E12" BorderBrush="#2A313B"
-                                BorderThickness="1" Height="168" Margin="0,2"/>
+                                BorderThickness="1" Height="168" Margin="0,2" ClipToBounds="True"/>
                         <DockPanel Margin="0,2,0,0">
                             <Button DockPanel.Dock="Right" Content="Сбросить позицию" Click="ResetPositions_Click"/>
                         </DockPanel>
                         <TextBlock Foreground="#8A939E" TextWrapping="Wrap" Margin="0,4,0,0"
-                                   Text="Панель 320×240: двигайте CPU / GPU / RAM мышкой в любое место — позиция сохраняется в пресет. «Сбросить позицию» возвращает исходное расположение."/>
+                                   Text="Элементы комбинируются: несколько шкал одной метрики, в т.ч. «без текста». Значки двигаются мышкой, в том числе частично за краем панели; позиции сохраняются в пресет."/>
                     </StackPanel>
-                </GroupBox>
+                </Expander>
 
-                <GroupBox Header="Медиа">
-                    <StackPanel>
+                <Expander Header="Медиа" IsExpanded="True" Margin="0,0,0,10"
+                          Foreground="#E2E8F0" BorderBrush="#2A313B">
+                    <StackPanel Margin="4,6,4,0">
                         <TextBlock Text="Папка для смены (слайдшоу / GIF / видео)" Foreground="#B8C0CA" Margin="0,2"/>
                         <DockPanel Margin="0,2">
                             <Button DockPanel.Dock="Right" Content="Обзор…" Click="BrowseFolder_Click"/>
@@ -310,10 +199,11 @@
                         <TextBlock Foreground="#FF6B35" Margin="0,6,0,0"
                                    Text="Мало фпс? Используй встроенный конвертор"/>
                     </StackPanel>
-                </GroupBox>
+                </Expander>
 
-                <GroupBox Header="Пресеты">
-                    <StackPanel>
+                <Expander Header="Пресеты" IsExpanded="True" Margin="0,0,0,10"
+                          Foreground="#E2E8F0" BorderBrush="#2A313B">
+                    <StackPanel Margin="4,6,4,0">
                         <DockPanel Margin="0,2">
                             <Button DockPanel.Dock="Right" Content="Удалить" Click="PresetDelete_Click"/>
                             <Button DockPanel.Dock="Right" Content="Обновить" Click="PresetUpdate_Click"/>
@@ -322,9 +212,9 @@
                             <ComboBox x:Name="PresetBox" SelectionChanged="PresetBox_Changed"/>
                         </DockPanel>
                         <TextBlock Foreground="#8A939E" TextWrapping="Wrap"
-                                   Text="Пресет сохраняет режим, шкалы CPU/GPU/RAM и медиа-настройки (без COM-порта)."/>
+                                   Text="Пресет сохраняет режим, элементы мониторинга и медиа-настройки (без COM-порта)."/>
                     </StackPanel>
-                </GroupBox>
+                </Expander>
 
                 <CheckBox x:Name="AutoStartCheck" Content="Запускать вместе с Windows (в трей)"
                           Checked="AutoStart_Changed" Unchecked="AutoStart_Changed" Margin="0,4,0,10"/>

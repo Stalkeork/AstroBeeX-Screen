@@ -72,32 +72,7 @@ public partial class MainWindow : Window
 
     private void InitControls()
     {
-        // Цвета
-        foreach (var (hex, name) in ColorPresets)
-        {
-            CpuColor.Items.Add(new ComboBoxItem { Content = $"{name} ({hex})" });
-            GpuColor.Items.Add(new ComboBoxItem { Content = $"{name} ({hex})" });
-            RamColor.Items.Add(new ComboBoxItem { Content = $"{name} ({hex})" });
-        }
-
-        // Стили вывода — из единого списка DashboardRenderer.StyleNames
-        CpuStyle.Items.Clear(); GpuStyle.Items.Clear(); RamStyle.Items.Clear();
-        foreach (var s in DashboardRenderer.StyleNames)
-        {
-            CpuStyle.Items.Add(s);
-            GpuStyle.Items.Add(s);
-            RamStyle.Items.Add(s);
-        }
-
-        // Шрифты: установленные в Windows (плюс Segoe UI первым как «системный»)
-        var families = new List<FontFamily> { new FontFamily("Segoe UI") };
-        foreach (var f in Fonts.SystemFontFamilies) families.Add(f);
-        CpuFont.ItemsSource = families;
-        GpuFont.ItemsSource = families;
-        RamFont.ItemsSource = families;
-        CpuFont.SelectedItem = families.FirstOrDefault(f => string.Equals(f.Source, Config.Cpu.Font, StringComparison.OrdinalIgnoreCase)) ?? families[0];
-        GpuFont.SelectedItem = families.FirstOrDefault(f => string.Equals(f.Source, Config.Gpu.Font, StringComparison.OrdinalIgnoreCase)) ?? families[0];
-        RamFont.SelectedItem = families.FirstOrDefault(f => string.Equals(f.Source, Config.Ram.Font, StringComparison.OrdinalIgnoreCase)) ?? families[0];
+        Config.MigrateGauges();
 
         RefreshPortList();
 
@@ -105,11 +80,7 @@ public partial class MainWindow : Window
         ModeMedia.IsChecked = Config.Mode == "media";
         ModeStatic.IsChecked = Config.Mode == "static";
 
-        InitGauge(CpuEnabled, CpuTemp, CpuStyle, CpuColor, Config.Cpu);
-        InitGauge(GpuEnabled, GpuTemp, GpuStyle, GpuColor, Config.Gpu);
-        InitGauge(RamEnabled, null, RamStyle, RamColor, Config.Ram);
-
-        BuildLayoutGrid();
+        BuildElementRows();
 
         OverlayCheck.IsChecked = Config.Overlay;
 
@@ -129,13 +100,92 @@ public partial class MainWindow : Window
         AutoStartCheck.IsChecked = IsAutoStartEnabled();
     }
 
-    private void InitGauge(CheckBox enabled, CheckBox? temp, ComboBox style,
-        ComboBox color, GaugeSettings g)
+    // ---------- Мониторинг: комбинируемые элементы ----------
+
+    private static readonly string[] MetricNames = { "CPU", "GPU", "RAM" };
+    private List<FontFamily>? _fontFamilies;
+
+    private List<FontFamily> FontFamilies
     {
-        enabled.IsChecked = g.Enabled;
-        if (temp != null) temp.IsChecked = g.ShowTemp;
+        get
+        {
+            if (_fontFamilies != null) return _fontFamilies;
+            var l = new List<FontFamily> { new FontFamily("Segoe UI") };
+            foreach (var f in Fonts.SystemFontFamilies) l.Add(f);
+            return _fontFamilies = l;
+        }
+    }
+
+    /// <summary>Строки настроек для каждого элемента списка Gauges.</summary>
+    private void BuildElementRows()
+    {
+        ElementsHost.Children.Clear();
+        foreach (var g in Config.Gauges)
+            ElementsHost.Children.Add(MakeElementRow(g));
+        BuildChips();
+    }
+
+    private UIElement MakeElementRow(GaugeSettings g)
+    {
+        var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+        for (int c = 0; c < 6; c++)
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = c == 4 ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        void Set(Control c, int row, int col)
+        {
+            Grid.SetRow(c, row); Grid.SetColumn(c, col); grid.Children.Add(c);
+        }
+
+        var enabled = new CheckBox { IsChecked = g.Enabled, Content = "Показ.", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        enabled.Checked += (_, _) => { g.Enabled = true; SaveGauge(g); };
+        enabled.Unchecked += (_, _) => { g.Enabled = false; SaveGauge(g); };
+        Set(enabled, 0, 0);
+
+        var metric = new ComboBox { ItemsSource = MetricNames, SelectedItem = MetricNames.Contains(g.Metric) ? g.Metric : "CPU", Width = 70, Margin = new Thickness(0, 0, 4, 0) };
+        metric.SelectionChanged += (_, _) => { if (metric.SelectedItem is string m) { g.Metric = m; SaveGauge(g); } };
+        Set(metric, 0, 1);
+
+        var style = new ComboBox { Width = 120, Margin = new Thickness(0, 0, 4, 0) };
+        foreach (var s in DashboardRenderer.StyleNames) style.Items.Add(s);
         style.SelectedIndex = Math.Clamp(g.Style, 0, DashboardRenderer.StyleNames.Length - 1);
+        style.SelectionChanged += (_, _) => { g.Style = Math.Max(0, style.SelectedIndex); SaveGauge(g); };
+        Set(style, 0, 2);
+
+        var noText = new CheckBox { IsChecked = g.HideText, Content = "без текста", ToolTip = "Рисовать только форму шкалы, без цифр и подписи", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
+        noText.Checked += (_, _) => { g.HideText = true; SaveGauge(g); };
+        noText.Unchecked += (_, _) => { g.HideText = false; SaveGauge(g); };
+        Set(noText, 0, 3);
+
+        var del = new Button { Content = "✕", ToolTip = "Удалить элемент", Padding = new Thickness(6, 2, 6, 2) };
+        del.Click += (_, _) => { Config.Gauges.Remove(g); Config.Save(); BuildElementRows(); _controller.Refresh(); };
+        Set(del, 0, 5);
+
+        var color = new ComboBox { Width = 110, Margin = new Thickness(0, 2, 4, 0) };
+        foreach (var (hex, name) in ColorPresets) color.Items.Add(new ComboBoxItem { Content = $"{name} ({hex})" });
         SelectColor(color, g.Color);
+        color.SelectionChanged += (_, _) => { g.Color = GetColor(color); SaveGauge(g); };
+        Set(color, 1, 0);
+
+        var temp = new CheckBox { IsChecked = g.ShowTemp, Content = "t°", ToolTip = "Температура", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        temp.Checked += (_, _) => { g.ShowTemp = true; SaveGauge(g); };
+        temp.Unchecked += (_, _) => { g.ShowTemp = false; SaveGauge(g); };
+        Set(temp, 1, 1);
+
+        var font = new ComboBox { Margin = new Thickness(0, 2, 0, 0), ItemTemplate = (DataTemplate)FindResource("FontPreviewTemplate") };
+        font.ItemsSource = FontFamilies;
+        font.SelectedItem = FontFamilies.FirstOrDefault(f => string.Equals(f.Source, g.Font, StringComparison.OrdinalIgnoreCase)) ?? FontFamilies[0];
+        font.SelectionChanged += (_, _) => { if (font.SelectedItem is FontFamily f) { g.Font = f.Source; SaveGauge(g); } };
+        Set(font, 1, 2);
+
+        return grid;
+    }
+
+    private void SaveGauge(GaugeSettings g)
+    {
+        Config.Save();
+        BuildChips();
+        _controller.Refresh();
     }
 
     private void SelectColor(ComboBox box, string hex)
@@ -157,16 +207,35 @@ public partial class MainWindow : Window
         return i >= 0 && i < ColorPresets.Length ? ColorPresets[i].Hex : "#FFFFFF";
     }
 
+    private void AddElement_Click(object sender, RoutedEventArgs e)
+    {
+        var g = new GaugeSettings
+        {
+            Enabled = true,
+            Metric = "GPU",
+            Style = 2,
+            Color = "#35C6FF",
+            ShowTemp = true,
+            FreeX = 40 + (Config.Gauges.Count % 4) * 80,
+            FreeY = 40 + (Config.Gauges.Count / 4) * 80,
+        };
+        Config.Gauges.Add(g);
+        Config.Save();
+        BuildElementRows();
+        _controller.Refresh();
+    }
+
     // ---------- Раскладка: свободное перетаскивание значков ----------
 
     // Холст — панель 320x240, уменьшенная в 0.7 раза (224x168): координаты
     // значков хранятся в пикселях панели, UI масштабирует их обратно.
+    // Частично за краем панели значок выходить может — для точной подгонки.
     private const double LayoutScale = 0.7;
     private Canvas? _layoutCanvas;
     private readonly Dictionary<Border, GaugeSettings> _chipGauges = new();
     private Border? _dragChip;
 
-    private void BuildLayoutGrid()
+    private void BuildChips()
     {
         _chipGauges.Clear();
         var canvas = new Canvas
@@ -175,13 +244,12 @@ public partial class MainWindow : Window
             Height = DashboardRenderer.PanelH * LayoutScale,
             Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0E, 0x12)),
             HorizontalAlignment = HorizontalAlignment.Center,
+            ClipToBounds = true,
         };
         _layoutCanvas = canvas;
         LayoutHost.Child = canvas;
-
-        MakeChip("CPU", Color.FromRgb(0xFF, 0x6B, 0x35), Config.Cpu);
-        MakeChip("GPU", Color.FromRgb(0x35, 0xC6, 0xFF), Config.Gpu);
-        MakeChip("RAM", Color.FromRgb(0x4A, 0xDE, 0x80), Config.Ram);
+        foreach (var g in Config.Gauges)
+            MakeChip(g.Metric.Length > 0 ? g.Metric : "?", DashboardRenderer.ParseColor(g.Color, Colors.Orange), g);
     }
 
     private void MakeChip(string label, Color color, GaugeSettings g)
@@ -190,7 +258,7 @@ public partial class MainWindow : Window
         {
             Background = new SolidColorBrush(color),
             CornerRadius = new CornerRadius(6),
-            Padding = new Thickness(10, 3, 10, 3),
+            Padding = new Thickness(8, 2, 8, 2),
             Cursor = Cursors.Hand,
             Child = new TextBlock { Text = label, Foreground = Brushes.Black, FontWeight = FontWeights.Bold },
         };
@@ -206,8 +274,9 @@ public partial class MainWindow : Window
         {
             if (_dragChip != chip || _layoutCanvas == null) return;
             var p = e.GetPosition(_layoutCanvas);
-            g.FreeX = (int)Math.Round(Math.Clamp(p.X / LayoutScale, 24, DashboardRenderer.PanelW - 24));
-            g.FreeY = (int)Math.Round(Math.Clamp(p.Y / LayoutScale, 16, DashboardRenderer.PanelH - 16));
+            // мягкие границы: частично за краем панели можно
+            g.FreeX = (int)Math.Round(Math.Clamp(p.X / LayoutScale, -40, DashboardRenderer.PanelW + 40));
+            g.FreeY = (int)Math.Round(Math.Clamp(p.Y / LayoutScale, -30, DashboardRenderer.PanelH + 30));
             PlaceChip(chip);
         };
         chip.MouseLeftButtonUp += (_, _) =>
@@ -234,13 +303,15 @@ public partial class MainWindow : Window
         Canvas.SetTop(chip, g.PY * LayoutScale - h / 2);
     }
 
-    /// <summary>Кнопка «Сбросить позицию»: значки возвращаются на исходные
-    /// места (верхний ряд: CPU слева, RAM по центру, GPU справа).</summary>
+    /// <summary>Кнопка «Сбросить позицию»: элементы раскладываются
+    /// в исходную сетку по строкам (4 в ряд).</summary>
     private void ResetPositions_Click(object sender, RoutedEventArgs e)
     {
-        Config.Cpu.FreeX = 40; Config.Cpu.FreeY = 40;
-        Config.Gpu.FreeX = 200; Config.Gpu.FreeY = 40;
-        Config.Ram.FreeX = 120; Config.Ram.FreeY = 40;
+        for (int i = 0; i < Config.Gauges.Count; i++)
+        {
+            Config.Gauges[i].FreeX = 40 + (i % 4) * 80;
+            Config.Gauges[i].FreeY = 40 + (i / 4) * 80;
+        }
         Config.Save();
         foreach (var chip in _chipGauges.Keys) PlaceChip(chip);
         _controller.Refresh();
@@ -280,41 +351,6 @@ public partial class MainWindow : Window
                     : ModeMedia.IsChecked == true ? "media" : "dashboard";
         Config.Save();
         _controller.ApplyMode();
-    }
-
-    private void Cpu_Gauge_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_initializing) return;
-        Config.Cpu.Enabled = CpuEnabled.IsChecked == true;
-        Config.Cpu.ShowTemp = CpuTemp.IsChecked == true;
-        Config.Cpu.Style = Math.Max(0, CpuStyle.SelectedIndex);
-        Config.Cpu.Color = GetColor(CpuColor);
-        Config.Cpu.Font = (CpuFont.SelectedItem as FontFamily)?.Source ?? "Segoe UI";
-        Config.Save();
-        _controller.Refresh();
-    }
-
-    private void Gpu_Gauge_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_initializing) return;
-        Config.Gpu.Enabled = GpuEnabled.IsChecked == true;
-        Config.Gpu.ShowTemp = GpuTemp.IsChecked == true;
-        Config.Gpu.Style = Math.Max(0, GpuStyle.SelectedIndex);
-        Config.Gpu.Color = GetColor(GpuColor);
-        Config.Gpu.Font = (GpuFont.SelectedItem as FontFamily)?.Source ?? "Segoe UI";
-        Config.Save();
-        _controller.Refresh();
-    }
-
-    private void Ram_Gauge_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_initializing) return;
-        Config.Ram.Enabled = RamEnabled.IsChecked == true;
-        Config.Ram.Style = Math.Max(0, RamStyle.SelectedIndex);
-        Config.Ram.Color = GetColor(RamColor);
-        Config.Ram.Font = (RamFont.SelectedItem as FontFamily)?.Source ?? "Segoe UI";
-        Config.Save();
-        _controller.Refresh();
     }
 
     private void Overlay_Changed(object sender, RoutedEventArgs e)
