@@ -39,8 +39,10 @@
     "Shuffle": false,
     "StaticFile": "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\250d54e3774f51a0bc83b34109ec4a5f4c905a46d9bc84ea63aee2c84136ff17.mp4",
     "VideoFps": 0,
+    "FpsCap": 60,
     "FfmpegPath": "",
     "OptimizeQuality": 95,
+    "FrameBudgetMB": 96,
     "Crops": {
       "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0cc0ada2e4b218b0533ffb8f8bcd429a.gif": {
         "Enabled": true,
@@ -216,11 +218,16 @@
         "Y": 12,
         "W": 406,
         "H": 305
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\250d54e3774f51a0bc83b34109ec4a5f4c905a46d9bc84ea63aee2c84136ff17.mp4": {
+        "Enabled": true,
+        "X": 0,
+        "Y": 101,
+        "W": 484,
+        "H": 363
       }
     },
-    "OptimizedFolder": "",
-    "FpsCap": 60,
-    "MaxFrames": 3000
+    "OptimizedFolder": ""
   },
   "Presets": []
 }
