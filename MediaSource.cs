@@ -233,15 +233,23 @@ public sealed class MediaSource
     {
         fps = Math.Clamp(fps, 1, 120);
         int ms = 1000 / fps;
-        // длинные видео: прореживаем до бюджета кадров (селектор в окне
-        // конвертера, Media.MaxFrames), чтобы не раздувать память.
-        // Прореживание с сохранением длительности: задержка кадра умножается на шаг.
-        int maxFrames = Math.Clamp(_cfg.Media.MaxFrames, 100, 15000);
-        int step = (int)Math.Ceiling(frameFiles.Length / (double)maxFrames);
+        // Автоматический бюджет кадров: длинное видео прореживается ровно
+        // настолько, чтобы уложиться в бюджет памяти (Media.FrameBudgetMB,
+        // меряется по фактическим размерам jpeg-кадров); короткое берётся
+        // целиком, без прореживания. Прореживание с сохранением длительности:
+        // задержка кадра умножается на шаг.
+        long budgetBytes = (long)Math.Clamp(_cfg.Media.FrameBudgetMB, 16, 512) * 1024L * 1024L;
+        long totalBytes = 0;
+        foreach (var f in frameFiles)
+        {
+            try { totalBytes += new FileInfo(f).Length; } catch { }
+        }
+        int step = totalBytes > budgetBytes ? (int)Math.Ceiling(totalBytes / (double)budgetBytes) : 1;
         if (step > 1) ms *= step;
+        Log.Info($"Media: {Path.GetFileName(file)} — кадров {frameFiles.Length}, {totalBytes / 1048576} МБ, бюджет {_cfg.Media.FrameBudgetMB} МБ, шаг {step}");
 
-        var frames = new List<MediaFrame>(Math.Min(frameFiles.Length, maxFrames));
-        for (int i = 0; i < frameFiles.Length && frames.Count < maxFrames; i += step)
+        var frames = new List<MediaFrame>();
+        for (int i = 0; i < frameFiles.Length; i += step)
         {
             try
             {

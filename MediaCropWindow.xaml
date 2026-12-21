@@ -56,11 +56,8 @@
             <TextBlock Text="Кадры в секунду" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <ComboBox x:Name="FpsCapCombo" Width="70" VerticalAlignment="Center"
                       SelectionChanged="FpsCap_Changed"/>
-            <TextBlock Text="Кадров на видео" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="16,0,6,0"/>
-            <ComboBox x:Name="MaxFramesCombo" Width="90" VerticalAlignment="Center"
-                      SelectionChanged="MaxFrames_Changed"/>
             <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
-                       Text="60+ — эксперимент. Смена меняет кэш — видео переконвертируется."/>
+                       Text="60+ — эксперимент. Число кадров на видео — автоматическое, по памяти. Смена меняет кэш — видео переконвертируется."/>
         </DockPanel>
 
         <DockPanel Grid.Row="4" Margin="0,8,0,0">

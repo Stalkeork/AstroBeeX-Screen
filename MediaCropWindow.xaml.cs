@@ -516,7 +516,6 @@ public partial class MediaCropWindow : Window
     // ---------- селекторы частоты кадров и бюджета кадров ----------
 
     private static readonly int[] FpsCapOptions = { 15, 24, 30, 60, 120 };
-    private static readonly int[] MaxFramesOptions = { 500, 1500, 3000, 6000, 12000 };
     private bool _initSelectors;
 
     private void InitSelectors()
@@ -524,8 +523,6 @@ public partial class MediaCropWindow : Window
         _initSelectors = true;
         FpsCapCombo.ItemsSource = FpsCapOptions;
         FpsCapCombo.SelectedItem = NearestOption(FpsCapOptions, _cfg.Media.FpsCap);
-        MaxFramesCombo.ItemsSource = MaxFramesOptions;
-        MaxFramesCombo.SelectedItem = NearestOption(MaxFramesOptions, _cfg.Media.MaxFrames);
         _initSelectors = false;
     }
 
@@ -544,15 +541,6 @@ public partial class MediaCropWindow : Window
         _cfg.Media.FpsCap = cap;
         _cfg.Save();
         SetStatus($"Потолок {cap} fps. Кэш под новый темп создастся при конвертации/загрузке видео заново.");
-    }
-
-    private void MaxFrames_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (_initSelectors || MaxFramesCombo.SelectedItem is not int frames) return;
-        if (frames == _cfg.Media.MaxFrames) return;
-        _cfg.Media.MaxFrames = frames;
-        _cfg.Save();
-        SetStatus($"Бюджет кадров: {frames}. Длинные видео прореживаются до него с сохранением длительности.");
     }
 
     // ---------- сохранение / конвертация ----------

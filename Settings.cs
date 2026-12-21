@@ -53,11 +53,12 @@ public class MediaSettings
     public string FfmpegPath { get; set; } = "";
     /// <summary>Качество оптимизированных копий (50..100), слайдер в окне конвертера.</summary>
     public int OptimizeQuality { get; set; } = 90;
-    /// <summary>Бюджет кадров на одно видео: если кадров больше — прореживание
-    /// с сохранением длительности. Больше кадров — плавнее анимация на экранчике,
-    /// но больше памяти (~20 КБ на кадр) и времени загрузки. Селектор в окне
-    /// конвертера.</summary>
-    public int MaxFrames { get; set; } = 1500;
+    /// <summary>Бюджет памяти на кадры одного видео (МБ), автоматический —
+    /// без селектора. Длинные видео прореживаются ровно настолько, чтобы
+    /// уложиться в бюджет (замеряется по фактическим размерам jpeg-кадров);
+    /// короткие берутся целиком. Прореживание сохраняет длительность.
+    /// Короткие видео и 60-fps тесты (до ~8000 кадров) не затрагиваются.</summary>
+    public int FrameBudgetMB { get; set; } = 96;
     /// <summary>Области вырезки по полным путям файлов.</summary>
     public Dictionary<string, CropRect> Crops { get; set; } = new();
     /// <summary>Папка оптимизированных копий; пусто — авто:
@@ -149,7 +150,7 @@ public class AppConfig
             StaticFile = Media.StaticFile,
             VideoFps = Media.VideoFps,
             FpsCap = Media.FpsCap,
-            MaxFrames = Media.MaxFrames,
+            FrameBudgetMB = Media.FrameBudgetMB,
         };
         return JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true });
     }
@@ -185,7 +186,7 @@ public class AppConfig
             Media.StaticFile = s.Media.StaticFile;
             Media.VideoFps = s.Media.VideoFps;
             Media.FpsCap = Math.Clamp(s.Media.FpsCap, 1, 120);
-            Media.MaxFrames = s.Media.MaxFrames > 0 ? s.Media.MaxFrames : 1500;
+            Media.FrameBudgetMB = s.Media.FrameBudgetMB > 0 ? s.Media.FrameBudgetMB : 96;
             return true;
         }
         catch { return false; }
