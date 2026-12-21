@@ -267,10 +267,12 @@ public static class Ffmpeg
     }
 
     /// <summary>Копия 1: оптимизированная, исходные пропорции, уменьшенное разрешение
-    /// и качество. Частота кадров — как в оригинале (без -r).</summary>
+    /// и качество. Частота кадров — как в оригинале (без -r). Чётные размеры
+    /// обязательны: yuv420p/libx264 падает на нечётной высоте (1134x1080 → 457).</summary>
     public static bool OptimizeFull(string ffmpeg, string input, string outPath, int maxDim = 480, int quality = 90)
     {
-        string chain = $"scale={maxDim}:{maxDim}:force_original_aspect_ratio=decrease:flags=lanczos";
+        string chain = $"scale={maxDim}:{maxDim}:force_original_aspect_ratio=decrease:flags=lanczos," +
+                       "scale=trunc(iw/2)*2:trunc(ih/2)*2";
         return RunOptimize(ffmpeg, input, outPath, chain, quality);
     }
 
@@ -369,9 +371,11 @@ public static class Ffmpeg
             { UseShellExecute = false, RedirectStandardError = true, CreateNoWindow = true };
             using var p = Process.Start(psi);
             if (p == null) return false;
-            p.StandardError.ReadToEnd();
+            string stderr = p.StandardError.ReadToEnd();
             p.WaitForExit(300_000);
-            return p.ExitCode == 0 && File.Exists(outPath);
+            bool ok = p.ExitCode == 0 && File.Exists(outPath);
+            if (!ok) Log.Info($"Optimize: {Path.GetFileName(outPath)} — ошибка ffmpeg: {Tail(stderr)}");
+            return ok;
         }
         catch { return false; }
     }
