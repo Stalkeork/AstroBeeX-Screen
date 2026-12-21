@@ -1,8 +1,9 @@
 <Window x:Class="AstroScreen.MediaCropWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cy="clr-namespace:AstroScreen"
         Title="Область и конвертация медиа"
-        Width="1020" Height="620"
+        Width="1020" Height="640"
         WindowStartupLocation="CenterOwner"
         Background="#14181E">
     <Window.Resources>
@@ -24,11 +25,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0">
@@ -36,69 +32,78 @@
             <TextBox x:Name="FilePathBox" LostFocus="FileBox_Changed"/>
         </DockPanel>
 
-        <Border Grid.Row="1" Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1" Margin="0,8"
-                MouseWheel="Preview_MouseWheel">
-            <Grid>
-                <Image x:Name="CropPreview" Stretch="Uniform"/>
-                <Canvas x:Name="CropCanvas"/>
-            </Grid>
-        </Border>
+        <!-- превью в кибер-рамке (акцент — цвет выделения не фиксирован,
+             рамка декоративная) -->
+        <cy:CyberFrame Grid.Row="1" Margin="0,8" Accent="#35C6FF">
+            <Border Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1"
+                    MouseWheel="Preview_MouseWheel">
+                <Grid>
+                    <Image x:Name="CropPreview" Stretch="Uniform"/>
+                    <Canvas x:Name="CropCanvas"/>
+                </Grid>
+            </Border>
+        </cy:CyberFrame>
 
-        <DockPanel Grid.Row="2" Margin="0,8,0,0">
-            <TextBlock Text="Качество копий" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <Slider x:Name="QualityCopySlider" Minimum="50" Maximum="100" Width="220"
-                    VerticalAlignment="Center" ValueChanged="CopyQuality_Changed"/>
-            <TextBlock x:Name="QualityCopyValue" Foreground="#E2E8F0" VerticalAlignment="Center" Margin="6,0,12,0"/>
-            <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
-                       Text="Влияет на размер и качество оптимизированных копий (full/fit)."/>
-        </DockPanel>
+        <!-- все настройки и действия — в одной кибер-рамке -->
+        <cy:CyberFrame Grid.Row="2" Margin="0,8,0,0" Accent="#FF6B35">
+            <StackPanel>
+                <DockPanel Margin="0,2,0,0">
+                    <TextBlock Text="Качество копий" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Slider x:Name="QualityCopySlider" Minimum="50" Maximum="100" Width="220"
+                            VerticalAlignment="Center" ValueChanged="CopyQuality_Changed"/>
+                    <TextBlock x:Name="QualityCopyValue" Foreground="#E2E8F0" VerticalAlignment="Center" Margin="6,0,12,0"/>
+                    <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
+                               Text="Влияет на размер и качество оптимизированных копий (full/fit)."/>
+                </DockPanel>
 
-        <DockPanel Grid.Row="3" Margin="0,8,0,0">
-            <TextBlock Text="Кадры в секунду" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="0,0,6,0"/>
-            <ComboBox x:Name="FpsCapCombo" Width="70" VerticalAlignment="Center"
-                      SelectionChanged="FpsCap_Changed"/>
-            <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
-                       Text="60+ — эксперимент. Число кадров на видео — автоматическое, по памяти. Смена меняет кэш — видео переконвертируется."/>
-        </DockPanel>
+                <DockPanel Margin="0,8,0,0">
+                    <TextBlock Text="Кадры в секунду" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="FpsCapCombo" Width="70" VerticalAlignment="Center"
+                              SelectionChanged="FpsCap_Changed"/>
+                    <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
+                               Text="60+ — эксперимент. Число кадров на видео — автоматическое, по памяти. Смена меняет кэш — видео переконвертируется."/>
+                </DockPanel>
 
-        <DockPanel Grid.Row="4" Margin="0,8,0,0">
-            <CheckBox x:Name="LockAspectCheck" Content="Пропорции экранчика 4:3" IsChecked="True"
-                      Foreground="#E2E8F0" VerticalAlignment="Center"/>
-            <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
-                       Text="Область может выходить за файл — по краям останутся чёрные полосы."/>
-        </DockPanel>
+                <DockPanel Margin="0,8,0,0">
+                    <CheckBox x:Name="LockAspectCheck" Content="Пропорции экранчика 4:3" IsChecked="True"
+                              Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                    <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
+                               Text="Область может выходить за файл — по краям останутся чёрные полосы."/>
+                </DockPanel>
 
-        <Grid Grid.Row="5" Margin="0,6,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
-                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
-                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
-                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="X" Style="{StaticResource LabelStyle}"/>
-            <TextBox Grid.Column="1" x:Name="XBox" LostFocus="CropNumbers_Changed"/>
-            <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource LabelStyle}"/>
-            <TextBox Grid.Column="3" x:Name="YBox" LostFocus="CropNumbers_Changed"/>
-            <TextBlock Grid.Column="4" Text="Ширина" Style="{StaticResource LabelStyle}"/>
-            <TextBox Grid.Column="5" x:Name="WBox" LostFocus="CropNumbers_Changed"/>
-            <TextBlock Grid.Column="6" Text="Высота" Style="{StaticResource LabelStyle}"/>
-            <TextBox Grid.Column="7" x:Name="HBox" LostFocus="CropNumbers_Changed"/>
-            <Button Grid.Column="8" HorizontalAlignment="Right" Content="Вся картинка" Click="ResetCrop_Click"/>
-        </Grid>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="X" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Grid.Column="1" x:Name="XBox" LostFocus="CropNumbers_Changed"/>
+                    <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Grid.Column="3" x:Name="YBox" LostFocus="CropNumbers_Changed"/>
+                    <TextBlock Grid.Column="4" Text="Ширина" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Grid.Column="5" x:Name="WBox" LostFocus="CropNumbers_Changed"/>
+                    <TextBlock Grid.Column="6" Text="Высота" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Grid.Column="7" x:Name="HBox" LostFocus="CropNumbers_Changed"/>
+                    <Button Grid.Column="8" HorizontalAlignment="Right" Content="Вся картинка" Click="ResetCrop_Click"/>
+                </Grid>
 
-        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-            <Button x:Name="OptimizeButton" Content="Создать оптимизированные копии" Click="Optimize_Click"/>
-            <Button x:Name="FitButton" Content="Создать fit" Click="OptimizeFitOnly_Click"
-                    ToolTip="Создать только копию .fit — подгонка под экран по выделенной области. Можно после копии full."/>
-            <Button x:Name="ConvertButton" Content="Конвертировать видео в кадры" Click="Convert_Click"/>
-            <Button Content="Сохранить область" Click="SaveCrop_Click"/>
-            <Button Content="Закрыть" Click="Close_Click"/>
-        </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                    <Button x:Name="OptimizeButton" Content="Создать оптимизированные копии" Click="Optimize_Click"/>
+                    <Button x:Name="FitButton" Content="Создать fit" Click="OptimizeFitOnly_Click"
+                            ToolTip="Создать только копию .fit — подгонка под экран по выделенной области. Можно после копии full."/>
+                    <Button x:Name="ConvertButton" Content="Конвертировать видео в кадры" Click="Convert_Click"/>
+                    <Button Content="Сохранить область" Click="SaveCrop_Click"/>
+                    <Button Content="Закрыть" Click="Close_Click"/>
+                </StackPanel>
 
-        <!-- статус — отдельной строкой ПОД кнопками: длинные сообщения
-             больше не загораживают их справа -->
-        <TextBlock Grid.Row="7" x:Name="CropStatus" Foreground="#8A939E" Margin="0,4,0,0"
-                   TextWrapping="Wrap"/>
+                <!-- статус — отдельной строкой ПОД кнопками: длинные сообщения
+                     больше не загораживают их справа -->
+                <TextBlock x:Name="CropStatus" Foreground="#8A939E" Margin="0,4,0,0"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </cy:CyberFrame>
     </Grid>
 </Window>

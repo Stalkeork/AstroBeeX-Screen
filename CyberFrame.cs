@@ -20,8 +20,11 @@ public sealed class CyberFrame : Border
     {
         Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0E, 0x12));
         Padding = new Thickness(10, 6, 8, 6);
+        // анимация тикает только пока рамка видима: свёрнутая секция,
+        // скрытое окно (трей) и неактивные элементы не жгут CPU
         _timer.Tick += (_, _) => { _phase += 0.006; InvalidateVisual(); };
-        _timer.Start();
+        IsVisibleChanged += (_, _) => _timer.IsEnabled = IsVisible;
+        _timer.IsEnabled = false;
     }
 
     protected override void OnRender(DrawingContext dc)
