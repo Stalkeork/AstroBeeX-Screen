@@ -199,7 +199,10 @@ public partial class MediaCropWindow : Window
         e.Handled = true;
     }
 
-    /// <summary>Колёсико мыши — масштаб существующей области вокруг центра.</summary>
+    /// <summary>Колёсико мыши — масштаб существующей области вокруг центра.
+    /// Вешается на контейнер превью (Border), а не на Image: иначе над
+    /// заливкой области/маркерами колёсико не доходило до Image (он там
+    /// сосед, а не предок по цепочке событий).</summary>
     private void Preview_MouseWheel(object sender, MouseWheelEventArgs e)
     {
         if (_src == null) return;

@@ -35,10 +35,10 @@
             <TextBox x:Name="FilePathBox" LostFocus="FileBox_Changed"/>
         </DockPanel>
 
-        <Border Grid.Row="1" Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1" Margin="0,8">
+        <Border Grid.Row="1" Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1" Margin="0,8"
+                MouseWheel="Preview_MouseWheel">
             <Grid>
-                <Image x:Name="CropPreview" Stretch="Uniform"
-                       MouseWheel="Preview_MouseWheel"/>
+                <Image x:Name="CropPreview" Stretch="Uniform"/>
                 <Canvas x:Name="CropCanvas"/>
             </Grid>
         </Border>
