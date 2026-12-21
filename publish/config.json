@@ -37,7 +37,7 @@
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
     "IntervalSec": 300,
     "Shuffle": false,
-    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\098ef83e7024dc7d14e756a2ae7727a0b3a27a029061775e836f6f1d98952495.full.mp4",
+    "StaticFile": "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\250d54e3774f51a0bc83b34109ec4a5f4c905a46d9bc84ea63aee2c84136ff17.mp4",
     "VideoFps": 0,
     "FfmpegPath": "",
     "OptimizeQuality": 95,
@@ -218,7 +218,9 @@
         "H": 305
       }
     },
-    "OptimizedFolder": ""
+    "OptimizedFolder": "",
+    "FpsCap": 60,
+    "MaxFrames": 3000
   },
   "Presets": []
 }
