@@ -73,7 +73,7 @@ public static class Ffmpeg
     /// и добирается чёрным до полного размера области (как в превью), а не
     /// сдвигается ffmpeg'ом (иначе картинка уезжает в сторону).
     /// </summary>
-    private static string FilterChain(CropRect? crop, int srcW, int srcH)
+    private static string FilterChain(CropRect? crop, int srcW, int srcH, int maxDim = 480)
     {
         var sb = new StringBuilder();
         if (crop != null && crop.Enabled && crop.W > 0 && crop.H > 0)
@@ -101,7 +101,7 @@ public static class Ffmpeg
                 sb.Append($"pad={crop.W}:{crop.H}:{ix - crop.X}:{iy - crop.Y}:black,");
             }
         }
-        sb.Append("scale=480:480:force_original_aspect_ratio=decrease:flags=bicubic,");
+        sb.Append($"scale={maxDim}:{maxDim}:force_original_aspect_ratio=decrease:flags=bicubic,");
         sb.Append("scale=trunc(iw/2)*2:trunc(ih/2)*2");
         return sb.ToString();
     }
@@ -117,7 +117,9 @@ public static class Ffmpeg
             var (sw, sh) = ProbeSize(ffmpeg, input);
             var sb = new StringBuilder();
             sb.Append($"-y -i \"{input}\" ");
-            sb.Append($"-vf \"{FilterChain(crop, sw, sh)}\" ");
+            // кадры воспроизведения — в разрешении панельки 320x240:
+            // меньше RAM и кодирование; первый кадр для выбора области остаётся 480
+            sb.Append($"-vf \"{FilterChain(crop, sw, sh, 320)}\" ");
             if (fps > 0) sb.Append($"-r {Math.Clamp(fps, 1, 30)} ");
             sb.Append($"-q:v 3 \"{Path.Combine(outDir, "f_%04d.jpg")}\"");
 
@@ -213,7 +215,7 @@ public static class Ffmpeg
     /// <summary>Каталог кэша кадров для файла (ключ — путь+fps+область).</summary>
     public static string CacheDir(string file, int fps, CropRect? crop)
     {
-        string key = $"v2|{file}|{fps}|{(crop?.Enabled == true ? $"{crop.X},{crop.Y},{crop.W},{crop.H}" : "")}";
+        string key = $"v3|{file}|{fps}|{(crop?.Enabled == true ? $"{crop.X},{crop.Y},{crop.W},{crop.H}" : "")}";
         int hash = 0;
         foreach (var ch in key) hash = (hash * 31) + ch;
         string dir = Path.Combine(

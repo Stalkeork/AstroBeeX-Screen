@@ -7,9 +7,26 @@ namespace AstroScreen;
 
 public class MediaFrame
 {
-    public BitmapSource Bitmap = null!;
+    /// <summary>Кадр в сжатом виде. В памяти хранятся только байты
+    /// (~20-40 КБ на кадр вместо ~300-700 КБ у декодированного битмапа),
+    /// декодированный битмап — лениво и только у текущего кадра (Release).</summary>
+    public byte[] Jpeg = Array.Empty<byte>();
     public TimeSpan Delay = TimeSpan.FromSeconds(5);
     public string Source = "";
+
+    private BitmapSource? _dec;
+    public BitmapSource Bitmap => _dec ??= Decode();
+    public void Release() => _dec = null;
+
+    private BitmapSource Decode()
+    {
+        using var ms = new MemoryStream(Jpeg);
+        var dec = new JpegBitmapDecoder(ms, BitmapCreateOptions.PreservePixelFormat,
+            BitmapCacheOption.OnLoad);
+        var src = dec.Frames[0];
+        src.Freeze();
+        return src;
+    }
 }
 
 /// <summary>
@@ -26,8 +43,8 @@ public sealed class MediaSource
     private static readonly string[] Extensions =
         { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".mp4", ".mkv", ".webm", ".avi", ".mov", ".wmv", ".m4v" };
 
-    /// <summary>Максимальная сторона кадра в памяти. Панель 320x240 — 480 px с запасом.</summary>
-    public const int MaxDim = 480;
+    /// <summary>Максимальная сторона кадра. Панель 320x240 — храним ровно её разрешение.</summary>
+    public const int MaxDim = 320;
     private const int MaxFramesPerItem = 1500;
     private const int MaxCachedItems = 2;
 
@@ -49,7 +66,13 @@ public sealed class MediaSource
     public void SetIndex(int index)
     {
         int count = CurrentFrames?.Count ?? 0;
-        if (index >= 0 && index < count) _frameIndex = index;
+        if (index >= 0 && index < count && index != _frameIndex)
+        {
+            if (_cache.TryGetValue(Source, out var old) &&
+                _frameIndex >= 0 && _frameIndex < old.Count)
+                old[_frameIndex].Release(); // декодированный битмап держим только у текущего кадра
+            _frameIndex = index;
+        }
     }
 
     public MediaFrame? Current
@@ -215,14 +238,8 @@ public sealed class MediaSource
         {
             try
             {
-                using var fs = File.OpenRead(frameFiles[i]);
-                var img = new BitmapImage();
-                img.BeginInit();
-                img.StreamSource = fs;
-                img.CacheOption = BitmapCacheOption.OnLoad;
-                img.EndInit();
-                img.Freeze();
-                frames.Add(new MediaFrame { Bitmap = img, Delay = TimeSpan.FromMilliseconds(ms), Source = file });
+                // jpg-файлы кэша читаем как есть: декодирование отложено до показа
+                frames.Add(new MediaFrame { Jpeg = File.ReadAllBytes(frameFiles[i]), Delay = TimeSpan.FromMilliseconds(ms), Source = file });
             }
             catch { }
         }
@@ -257,7 +274,7 @@ public sealed class MediaSource
                 var frame = Downscale(ApplyCrop(decoded[i], file));
                 int ms = i < delays.Count && delays[i] > 0 ? delays[i] : 500;
                 if (step > 1) ms *= step;
-                frames.Add(new MediaFrame { Bitmap = frame, Delay = TimeSpan.FromMilliseconds(ms), Source = file });
+                frames.Add(new MediaFrame { Jpeg = EncodeJpeg(frame), Delay = TimeSpan.FromMilliseconds(ms), Source = file });
             }
             catch { }
         }
@@ -294,9 +311,19 @@ public sealed class MediaSource
         img.EndInit();
         img.Freeze();
         var result = Downscale(ApplyCrop(img, file));
-        var frames = new List<MediaFrame> { new() { Bitmap = result, Source = file } };
+        var frames = new List<MediaFrame> { new() { Jpeg = EncodeJpeg(result), Source = file } };
         _cache[file] = frames;
         if (_items.Count > 0 && _items[_itemIndex] == file) _frameIndex = 0;
+    }
+
+    /// <summary>Кодирование кадра в jpeg при загрузке (хранение в сжатом виде).</summary>
+    private static byte[] EncodeJpeg(BitmapSource src)
+    {
+        var encoder = new JpegBitmapEncoder { QualityLevel = 92 };
+        encoder.Frames.Add(BitmapFrame.Create(src));
+        using var ms = new MemoryStream();
+        encoder.Save(ms);
+        return ms.ToArray();
     }
 
     /// <summary>Уменьшает кадр до MaxDim по большей стороне (панель всего 320x240).</summary>
@@ -371,6 +398,7 @@ public sealed class MediaSource
     {
         if (!IsAnimated) return;
         if (!_cache.TryGetValue(Source, out var frames) || frames.Count <= 1) return;
+        frames[_frameIndex].Release();
         _frameIndex = (_frameIndex + 1) % frames.Count;
     }
 
@@ -381,21 +409,36 @@ public sealed class MediaSource
     /// <summary>Индекс кадра, который должен показываться в момент tSec от начала
     /// анимации (таймлайн с зацикливанием; кадры дублируются, если источник медленнее
     /// целевого темпа — это даёт плавные 30 fps на устройстве).</summary>
+    // префикс-суммы задержек: строимся один раз на список кадров,
+    // поиск индекса — бинарный ( FrameIndexAt вызывается на каждый тик 30 fps)
+    private List<MediaFrame>? _prefixFor;
+    private double[] _prefixSum = Array.Empty<double>();
+
     public int FrameIndexAt(double tSec)
     {
         var frames = CurrentFrames;
         if (frames == null || frames.Count == 0) return -1;
-        double total = 0;
-        foreach (var f in frames) total += Math.Max(f.Delay.TotalSeconds, 0.001);
+        if (_prefixFor != frames)
+        {
+            _prefixFor = frames;
+            _prefixSum = new double[frames.Count];
+            double acc = 0;
+            for (int i = 0; i < frames.Count; i++)
+            {
+                acc += Math.Max(frames[i].Delay.TotalSeconds, 0.001);
+                _prefixSum[i] = acc;
+            }
+        }
+        double total = _prefixSum[^1];
         if (total <= 0) return 0;
         tSec = ((tSec % total) + total) % total;
-        double acc = 0;
-        for (int i = 0; i < frames.Count; i++)
+        int lo = 0, hi = frames.Count - 1;
+        while (lo < hi)
         {
-            acc += Math.Max(frames[i].Delay.TotalSeconds, 0.001);
-            if (tSec < acc) return i;
+            int mid = (lo + hi) / 2;
+            if (tSec < _prefixSum[mid]) hi = mid; else lo = mid + 1;
         }
-        return frames.Count - 1;
+        return lo;
     }
 
     /// <summary>Переход к следующему элементу (слайдшоу). Загружает его кадры.</summary>

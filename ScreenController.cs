@@ -165,41 +165,60 @@ public sealed class ScreenController : IDisposable
     private async Task RenderAndSendAsync(bool force)
     {
         if (!_screenReady) return;
-        BitmapSource frame;
         var media = _media.Current;
+        if (Config.Mode != "dashboard" && media == null) return;
+        int wireQuality = Config.Mode == "dashboard"
+            ? Config.JpegQuality
+            : Math.Min(Config.JpegQuality, 80);
 
+        // сигнатура кадра: всё, от чего зависит картинка на экранчике
+        string sig;
         if (Config.Mode == "dashboard")
+            sig = $"d{_lastCpu.UsagePercent}/{_lastCpu.Temperature}/{_lastGpu.UsagePercent}/{_lastGpu.Temperature}/{_lastRam.UsagePercent}/{Config.Rotation}/{wireQuality}";
+        else if (Config.Overlay)
+            sig = $"o{_lastCpu.UsagePercent}/{_lastCpu.Temperature}/{_lastGpu.UsagePercent}/{_lastGpu.Temperature}/{_lastRam.UsagePercent}/{media.Source}/{_media.CurrentIndex}/{Config.Rotation}/{wireQuality}";
+        else
+            sig = $"m{media.Source}/{_media.CurrentIndex}/{Config.Rotation}/{wireQuality}";
+
+        if (!force && sig == _lastSignature)
         {
-            frame = DashboardRenderer.Render(_lastCpu, _lastGpu, _lastRam, Config, null);
-            var sig = $"d{_lastCpu.UsagePercent}/{_lastCpu.Temperature}/{_lastGpu.UsagePercent}/{_lastGpu.Temperature}/{_lastRam.UsagePercent}/{Config.Rotation}";
-            if (!force && sig == _lastSignature) { ShowPreview(frame); return; }
-            _lastSignature = sig;
-        }
-        else if (media == null)
-        {
+            if (_lastView != null) ShowPreview(_lastView);
             return;
         }
-        else if (Config.Overlay)
-        {
-            // совместный режим: метрики поверх медиа-фона
-            var bg = FitToCanvas(media.Bitmap, DashboardRenderer.PanelW, DashboardRenderer.PanelH);
-            frame = DashboardRenderer.Render(_lastCpu, _lastGpu, _lastRam, Config, bg);
-            var sig = $"o{_lastCpu.UsagePercent}/{_lastCpu.Temperature}/{_lastGpu.UsagePercent}/{_lastGpu.Temperature}/{_lastRam.UsagePercent}/{media.Source}/{_media.CurrentIndex}/{Config.Rotation}";
-            if (!force && sig == _lastSignature) { ShowPreview(frame); return; }
-            _lastSignature = sig;
-        }
-        else
-        {
-            frame = media.Bitmap;
-            var sig = $"m{media.Source}/{_media.CurrentIndex}/{Config.Rotation}";
-            if (!force && sig == _lastSignature) { ShowPreview(frame); return; }
-            _lastSignature = sig;
-        }
+        _lastSignature = sig;
+
         // не копим очереди отправки: если кадр ещё уходит — пропускаем этот
         if (Interlocked.Exchange(ref _sending, 1) == 1) return;
         try
         {
-            await SendFrameAsync(frame, force);
+            if (_jpegCache.TryGetValue(sig, out var ent))
+            {
+                // зацикленная анимация: кадр уже кодировался — шлём готовые байты
+                // без повторного encode и RTB (экономия CPU на каждом тике)
+                ShowPreview(ent.View);
+                _lastView = ent.View;
+                await SendJpegAsync(ent.Jpeg);
+                return;
+            }
+            BitmapSource frame;
+            if (Config.Mode == "dashboard")
+                frame = DashboardRenderer.Render(_lastCpu, _lastGpu, _lastRam, Config, null);
+            else if (Config.Overlay)
+            {
+                // совместный режим: метрики поверх медиа-фона
+                var bg = FitToCanvas(media!.Bitmap, DashboardRenderer.PanelW, DashboardRenderer.PanelH);
+                frame = DashboardRenderer.Render(_lastCpu, _lastGpu, _lastRam, Config, bg);
+            }
+            else
+                frame = media!.Bitmap;
+
+            var rotated = ApplyRotation(frame);
+            var jpeg = EncodeJpeg(rotated.Wire, wireQuality);
+            if (jpeg == null) return;
+            ShowPreview(rotated.View);
+            _lastView = rotated.View;
+            CachePutJpeg(sig, rotated.View, jpeg);
+            await SendJpegAsync(jpeg);
         }
         finally
         {
@@ -207,21 +226,32 @@ public sealed class ScreenController : IDisposable
         }
     }
 
+    // кодированные кадры для wire (LRU): ключ — сигнатура кадра.
+    // Хранит и view (для превью), и jpeg (для отправки) — повторный цикл
+    // анимации не кодирует кадры заново.
+    private readonly Dictionary<string, (BitmapSource View, byte[] Jpeg)> _jpegCache = new();
+    private readonly LinkedList<string> _jpegLru = new();
+    private const int JpegCacheMax = 96;
+    private BitmapSource? _lastView;
+
+    private void CachePutJpeg(string sig, BitmapSource view, byte[] jpeg)
+    {
+        if (_jpegCache.ContainsKey(sig)) _jpegLru.Remove(sig);
+        _jpegCache[sig] = (view, jpeg);
+        _jpegLru.AddFirst(sig);
+        while (_jpegLru.Count > JpegCacheMax)
+        {
+            var old = _jpegLru.Last!.Value;
+            _jpegLru.RemoveLast();
+            _jpegCache.Remove(old);
+        }
+    }
+
     private int _sending;
 
-    private async Task SendFrameAsync(BitmapSource source, bool force)
+    private async Task SendJpegAsync(byte[] jpeg)
     {
-        var swTotal = System.Diagnostics.Stopwatch.StartNew();
-        var rotated = ApplyRotation(source);
-        // медиа-кадры кодируем чуть легче: устройству быстрее декодировать (меньше статтер)
-        int quality = Config.Mode == "dashboard"
-            ? Config.JpegQuality
-            : Math.Min(Config.JpegQuality, 80);
-        var jpeg = EncodeJpeg(rotated.Wire, quality);
-        if (jpeg == null) return;
-        ShowPreview(rotated.View);
         _lastJpeg = jpeg;
-        double uiMs = swTotal.Elapsed.TotalMilliseconds;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         await Task.Run(() =>
         {
@@ -240,7 +270,7 @@ public sealed class ScreenController : IDisposable
             if (_prevSendStart != DateTime.MinValue)
                 _sendGaps.Add((nowStart - _prevSendStart).TotalMilliseconds);
             _prevSendStart = nowStart;
-            _sendMs.Add(swTotal.Elapsed.TotalMilliseconds);
+            _sendMs.Add(sw.Elapsed.TotalMilliseconds);
             _sendKb.Add(jpeg.Length / 1024);
             if (_sendMs.Count >= 40)
             {
@@ -253,7 +283,7 @@ public sealed class ScreenController : IDisposable
             }
         }
         if (sw.ElapsedMilliseconds > 400)
-            Log.Info($"LCD: отправка кадра {sw.ElapsedMilliseconds} мс (порт), {uiMs:0} мс (UI), {jpeg.Length / 1024} КБ");
+            Log.Info($"LCD: отправка кадра {sw.ElapsedMilliseconds} мс (порт), {jpeg.Length / 1024} КБ");
     }
 
     private readonly System.Collections.Generic.List<double> _sendMs = new();
