@@ -102,7 +102,7 @@ public partial class MainWindow : Window
 
     // ---------- Мониторинг: комбинируемые элементы ----------
 
-    private static readonly string[] MetricNames = { "CPU", "GPU", "RAM" };
+    private static readonly string[] MetricNames = { "CPU", "GPU", "RAM", "VRAM" };
     private List<FontFamily>? _fontFamilies;
 
     private List<FontFamily> FontFamilies

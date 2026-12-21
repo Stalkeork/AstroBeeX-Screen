@@ -1,6 +1,7 @@
 <Window x:Class="AstroScreen.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cy="clr-namespace:AstroScreen"
         Title="AstroScreen — экран кулера"
         Width="940" Height="620"
         MinWidth="900" MinHeight="560"
@@ -50,7 +51,8 @@
         </Grid.ColumnDefinitions>
 
         <!-- Левая колонка: превью и подключение -->
-        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+        <cy:CyberFrame Grid.Column="0" Margin="0,0,12,0" Accent="#35C6FF">
+            <StackPanel Margin="4,8,4,6">
             <Border Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1"
                     Width="320" Height="240" HorizontalAlignment="Left">
                 <Image x:Name="PreviewImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
@@ -116,12 +118,14 @@
                 <ComboBox Grid.Column="1" x:Name="ComPortBox" SelectionChanged="ComPort_Changed"/>
                 <Button Grid.Column="2" Content="Найти" Click="FindPort_Click"/>
             </Grid>
-        </StackPanel>
+            </StackPanel>
+        </cy:CyberFrame>
 
         <!-- Правая колонка: настройки -->
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0,0,4,0">
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <cy:CyberFrame Accent="#FF6B35" Margin="0,0,0,10">
+                <StackPanel Orientation="Horizontal" Margin="4,4,4,2">
                     <RadioButton x:Name="ModeDashboard" Content="Монитор CPU/GPU" GroupName="Mode"
                                  Checked="Mode_Changed"/>
                     <RadioButton x:Name="ModeMedia" Content="Картинки / GIF" GroupName="Mode"
@@ -130,7 +134,7 @@
                                  Checked="Mode_Changed"/>
                 </StackPanel>
 
-                <Expander Header="Мониторинг — элементы и раскладка" IsExpanded="True"
+                </cy:CyberFrame><Expander Header="Мониторинг — элементы и раскладка" IsExpanded="True"
                           Margin="0,0,0,10" Foreground="#E2E8F0" BorderBrush="#2A313B">
                     <StackPanel Margin="4,6,4,0">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
@@ -152,6 +156,7 @@
                     </StackPanel>
                 </Expander>
 
+                <cy:CyberFrame Accent="#4ADE80" Margin="0,0,0,10">
                 <Expander Header="Медиа" IsExpanded="True" Margin="0,0,0,10"
                           Foreground="#E2E8F0" BorderBrush="#2A313B">
                     <StackPanel Margin="4,6,4,0">
@@ -200,7 +205,9 @@
                                    Text="Мало фпс? Используй встроенный конвертор"/>
                     </StackPanel>
                 </Expander>
+                </cy:CyberFrame>
 
+                <cy:CyberFrame Accent="#B388FF" Margin="0,0,0,10">
                 <Expander Header="Пресеты" IsExpanded="True" Margin="0,0,0,10"
                           Foreground="#E2E8F0" BorderBrush="#2A313B">
                     <StackPanel Margin="4,6,4,0">
@@ -215,6 +222,7 @@
                                    Text="Пресет сохраняет режим, элементы мониторинга и медиа-настройки (без COM-порта)."/>
                     </StackPanel>
                 </Expander>
+                </cy:CyberFrame>
 
                 <CheckBox x:Name="AutoStartCheck" Content="Запускать вместе с Windows (в трей)"
                           Checked="AutoStart_Changed" Unchecked="AutoStart_Changed" Margin="0,4,0,10"/>

@@ -67,6 +67,8 @@ public static class DashboardRenderer
                 {
                     "GPU" => (gpu.UsagePercent, gpu.Temperature),
                     "RAM" => (ram.UsagePercent, -1),
+                    "VRAM" => (gpu.MemoryTotalMb > 0 && gpu.MemoryUsedMb >= 0
+                                 ? gpu.MemoryUsedMb * 100 / gpu.MemoryTotalMb : -1, -1),
                     _ => (cpu.UsagePercent, cpu.Temperature),
                 };
                 int slot = (int)(baseSlot * Math.Clamp(g.Scale, 50, 150) / 100.0);
