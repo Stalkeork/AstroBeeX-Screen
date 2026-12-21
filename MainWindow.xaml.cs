@@ -138,41 +138,27 @@ public partial class MainWindow : Window
         return i >= 0 && i < ColorPresets.Length ? ColorPresets[i].Hex : "#FFFFFF";
     }
 
-    // ---------- Раскладка: перетаскивание по сетке 4x3 ----------
+    // ---------- Раскладка: свободное перетаскивание значков ----------
 
+    // Холст — панель 320x240, уменьшенная в 0.7 раза (224x168): координаты
+    // значков хранятся в пикселях панели, UI масштабирует их обратно.
+    private const double LayoutScale = 0.7;
+    private Canvas? _layoutCanvas;
     private readonly Dictionary<Border, GaugeSettings> _chipGauges = new();
     private Border? _dragChip;
-    private bool _layoutWired;
 
     private void BuildLayoutGrid()
     {
         _chipGauges.Clear();
-
-        var ug = new UniformGrid { Rows = DashboardRenderer.Rows, Columns = DashboardRenderer.Cols };
-        for (int y = 0; y < DashboardRenderer.Rows; y++)
-        for (int x = 0; x < DashboardRenderer.Cols; x++)
+        var canvas = new Canvas
         {
-            int cx = x, cy = y;
-            var cell = new Border
-            {
-                Background = Brushes.Transparent, // хит-тест
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0x23, 0x2A, 0x33)),
-                BorderThickness = new Thickness(1),
-                Margin = new Thickness(4),
-                Tag = (cx, cy),
-            };
-            cell.MouseEnter += Cell_MouseEnter;
-            cell.MouseLeave += Cell_MouseLeave;
-            cell.MouseUp += Cell_MouseUp;
-            ug.Children.Add(cell);
-        }
-        LayoutHost.Child = ug;
-
-        if (!_layoutWired)
-        {
-            _layoutWired = true;
-            LayoutHost.MouseUp += (_, _) => { if (_dragChip != null) { _dragChip.Opacity = 1; _dragChip = null; } };
-        }
+            Width = DashboardRenderer.PanelW * LayoutScale,
+            Height = DashboardRenderer.PanelH * LayoutScale,
+            Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0E, 0x12)),
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        _layoutCanvas = canvas;
+        LayoutHost.Child = canvas;
 
         MakeChip("CPU", Color.FromRgb(0xFF, 0x6B, 0x35), Config.Cpu);
         MakeChip("GPU", Color.FromRgb(0x35, 0xC6, 0xFF), Config.Gpu);
@@ -186,88 +172,59 @@ public partial class MainWindow : Window
             Background = new SolidColorBrush(color),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(10, 3, 10, 3),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
             Cursor = Cursors.Hand,
             Child = new TextBlock { Text = label, Foreground = Brushes.Black, FontWeight = FontWeights.Bold },
         };
-        chip.MouseLeftButtonDown += (_, _) => { _dragChip = chip; chip.Opacity = 0.6; };
         _chipGauges[chip] = g;
-        var (tx, ty) = FreeCellFor(g.GX, g.GY);
-        if (tx != g.GridX || ty != g.GridY) { g.GridX = tx; g.GridY = ty; }
-        PlaceChip(chip, tx, ty);
-    }
-
-    /// <summary>Ячейка для чипа; если занята — первая свободная.</summary>
-    private (int X, int Y) FreeCellFor(int x, int y)
-    {
-        if (LayoutHost.Child is not UniformGrid ug) return (x, y);
-        int idx = y * DashboardRenderer.Cols + x;
-        if (idx >= 0 && idx < ug.Children.Count && ug.Children[idx] is Border free && free.Child == null)
-            return (x, y);
-        for (int i = 0; i < ug.Children.Count; i++)
-            if (ug.Children[i] is Border b && b.Child == null)
-                return (i % DashboardRenderer.Cols, i / DashboardRenderer.Cols);
-        return (x, y);
-    }
-
-    private void PlaceChip(Border chip, int x, int y)
-    {
-        if (LayoutHost.Child is not UniformGrid ug) return;
-        foreach (var ch in ug.Children.OfType<Border>())
-            if (ch.Child == chip) ch.Child = null;
-        if (x < 0 || y < 0 || x >= DashboardRenderer.Cols || y >= DashboardRenderer.Rows) return;
-        int idx = y * DashboardRenderer.Cols + x;
-        if (idx < ug.Children.Count && ug.Children[idx] is Border cell) cell.Child = chip;
-    }
-
-    private (int X, int Y) GetChipCell(Border chip)
-    {
-        if (LayoutHost.Child is not UniformGrid ug) return (-1, -1);
-        foreach (var ch in ug.Children.OfType<Border>())
-            if (ch.Child == chip && ch.Tag is (int x, int y)) return (x, y);
-        return (-1, -1);
-    }
-
-    private void Cell_MouseEnter(object sender, MouseEventArgs e)
-    {
-        if (_dragChip != null && sender is Border b)
-            b.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x2A, 0x38));
-    }
-
-    private void Cell_MouseLeave(object sender, MouseEventArgs e)
-    {
-        if (sender is Border b) b.Background = Brushes.Transparent;
-    }
-
-    private void Cell_MouseUp(object sender, MouseButtonEventArgs e)
-    {
-        var chip = _dragChip;
-        if (chip == null) return;
-        _dragChip = null;
-        chip.Opacity = 1;
-        if (sender is not Border target || target.Tag is not (int tx, int ty)) return;
-        if (GetChipCell(chip) == (tx, ty)) return; // уже там
-
-        var from = GetChipCell(chip);
-        // занятая ячейка — меняем местами
-        var other = _chipGauges.Keys.FirstOrDefault(c => c != chip && GetChipCell(c) == (tx, ty));
-        if (other != null && from.X >= 0)
+        chip.MouseLeftButtonDown += (_, e) =>
         {
-            PlaceChip(other, from.X, from.Y);
-            ApplyChipPos(other, from.X, from.Y);
-        }
-        PlaceChip(chip, tx, ty);
-        ApplyChipPos(chip, tx, ty);
-        Config.Save();
-        _controller.Refresh();
+            _dragChip = chip;
+            chip.Opacity = 0.6;
+            chip.CaptureMouse();
+            e.Handled = true;
+        };
+        chip.MouseMove += (_, e) =>
+        {
+            if (_dragChip != chip || _layoutCanvas == null) return;
+            var p = e.GetPosition(_layoutCanvas);
+            g.FreeX = (int)Math.Round(Math.Clamp(p.X / LayoutScale, 24, DashboardRenderer.PanelW - 24));
+            g.FreeY = (int)Math.Round(Math.Clamp(p.Y / LayoutScale, 16, DashboardRenderer.PanelH - 16));
+            PlaceChip(chip);
+        };
+        chip.MouseLeftButtonUp += (_, _) =>
+        {
+            if (_dragChip != chip) return;
+            _dragChip = null;
+            chip.Opacity = 1;
+            chip.ReleaseMouseCapture();
+            Config.Save();
+            _controller.Refresh();
+        };
+        chip.SizeChanged += (_, _) => PlaceChip(chip);
+        if (_layoutCanvas != null) _layoutCanvas.Children.Add(chip);
+        PlaceChip(chip);
     }
 
-    private void ApplyChipPos(Border chip, int x, int y)
+    /// <summary>Ставит чип на холст по FreeX/FreeY (центр в пикселях панели).</summary>
+    private void PlaceChip(Border chip)
     {
-        if (!_chipGauges.TryGetValue(chip, out var g)) return;
-        g.GridX = x;
-        g.GridY = y;
+        if (_layoutCanvas == null || !_chipGauges.TryGetValue(chip, out var g)) return;
+        double w = chip.ActualWidth > 0 ? chip.ActualWidth : 56;
+        double h = chip.ActualHeight > 0 ? chip.ActualHeight : 24;
+        Canvas.SetLeft(chip, g.PX * LayoutScale - w / 2);
+        Canvas.SetTop(chip, g.PY * LayoutScale - h / 2);
+    }
+
+    /// <summary>Кнопка «Сбросить позицию»: значки возвращаются на исходные
+    /// места (верхний ряд: CPU слева, RAM по центру, GPU справа).</summary>
+    private void ResetPositions_Click(object sender, RoutedEventArgs e)
+    {
+        Config.Cpu.FreeX = 40; Config.Cpu.FreeY = 40;
+        Config.Gpu.FreeX = 200; Config.Gpu.FreeY = 40;
+        Config.Ram.FreeX = 120; Config.Ram.FreeY = 40;
+        Config.Save();
+        foreach (var chip in _chipGauges.Keys) PlaceChip(chip);
+        _controller.Refresh();
     }
 
     // ---------- Live-значения ----------

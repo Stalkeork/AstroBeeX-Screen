@@ -231,12 +231,15 @@
                     </Grid>
                 </GroupBox>
 
-                <GroupBox Header="Раскладка — перетащите значки по сетке">
+                <GroupBox Header="Раскладка — перетащите значки мышкой">
                     <StackPanel>
                         <Border x:Name="LayoutHost" Background="#0B0E12" BorderBrush="#2A313B"
                                 BorderThickness="1" Height="168" Margin="0,2"/>
+                        <DockPanel Margin="0,2,0,0">
+                            <Button DockPanel.Dock="Right" Content="Сбросить позицию" Click="ResetPositions_Click"/>
+                        </DockPanel>
                         <TextBlock Foreground="#8A939E" TextWrapping="Wrap" Margin="0,4,0,0"
-                                   Text="Сетка 4×3 повторяет экран. Перетащите CPU / GPU / RAM в нужную ячейку — занятые ячейки меняются местами. Позиция сохраняется в пресет."/>
+                                   Text="Панель 320×240: двигайте CPU / GPU / RAM мышкой в любое место — позиция сохраняется в пресет. «Сбросить позицию» возвращает исходное расположение."/>
                     </StackPanel>
                 </GroupBox>
 

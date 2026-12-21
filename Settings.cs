@@ -16,9 +16,16 @@ public class GaugeSettings
     /// <summary>Сеточное позиционирование: столбец 0..3, строка 0..2. -1 = мигрировать из Position.</summary>
     public int GridX { get; set; } = -1;
     public int GridY { get; set; } = -1;
+    /// <summary>Свободное позиционирование: центр значка в пикселях панели
+    /// (320x240), перетаскивание мышкой. -1 = не задано, мигрировать из
+    /// GridX/GridY (центы ячейки 80x80).</summary>
+    public int FreeX { get; set; } = -1;
+    public int FreeY { get; set; } = -1;
 
     [JsonIgnore] public int GX => GridX >= 0 ? Math.Clamp(GridX, 0, 3) : Math.Clamp(Position % 4, 0, 3);
     [JsonIgnore] public int GY => GridY >= 0 ? Math.Clamp(GridY, 0, 2) : 0;
+    [JsonIgnore] public int PX => FreeX >= 0 ? Math.Clamp(FreeX, 0, 320) : GX * 80 + 40;
+    [JsonIgnore] public int PY => FreeY >= 0 ? Math.Clamp(FreeY, 0, 240) : GY * 80 + 40;
 }
 
 /// <summary>Область вырезки кадра (для «замостки» медиа на весь экран).</summary>
