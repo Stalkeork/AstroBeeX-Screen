@@ -84,7 +84,7 @@
       "Metric": "GPU",
       "HideText": false,
       "FillOpacity": 100,
-      "Brightness": 100,
+      "Brightness": 118,
       "Scale": 100,
       "Position": 1,
       "GridX": 3,
@@ -101,13 +101,27 @@
       "Metric": "CPU",
       "HideText": false,
       "FillOpacity": 100,
-      "Brightness": 92,
+      "Brightness": 122,
       "Scale": 97,
       "Position": 0,
       "GridX": -1,
       "GridY": -1,
       "FreeX": 41,
       "FreeY": 158
+    },
+    {
+      "Enabled": true,
+      "Style": 1,
+      "Color": "#FF6B35",
+      "ShowTemp": false,
+      "Font": "",
+      "Metric": "VRAM",
+      "HideText": false,
+      "FillOpacity": 100,
+      "Brightness": 100,
+      "Scale": 100,
+      "FreeX": 160,
+      "FreeY": 210
     }
   ],
   "Media": {
