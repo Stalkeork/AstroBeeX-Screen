@@ -12,7 +12,7 @@
     "Color": "#FF6B35",
     "ShowTemp": true,
     "Position": 0,
-    "GridX": 3,
+    "GridX": 0,
     "GridY": 2
   },
   "Gpu": {
@@ -22,7 +22,7 @@
     "ShowTemp": true,
     "Position": 1,
     "GridX": 3,
-    "GridY": 1
+    "GridY": 2
   },
   "Ram": {
     "Enabled": false,
@@ -31,17 +31,17 @@
     "ShowTemp": true,
     "Position": 0,
     "GridX": 3,
-    "GridY": 0
+    "GridY": 1
   },
   "Media": {
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
     "IntervalSec": 300,
     "Shuffle": false,
-    "StaticFile": "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\2488500 - Callie Manyakis Marie Splatoon Squid_Sisters animated.gif",
+    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\--9.fit.mp4",
     "VideoFps": 0,
     "FpsCap": 60,
     "FfmpegPath": "",
-    "OptimizeQuality": 95,
+    "OptimizeQuality": 75,
     "FrameBudgetMB": 96,
     "Crops": {
       "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0cc0ada2e4b218b0533ffb8f8bcd429a.gif": {
@@ -258,6 +258,54 @@
         "Y": 0,
         "W": 1333,
         "H": 1000,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\2488500 - Callie Manyakis Marie Splatoon Squid_Sisters animated.full.mp4": {
+        "Enabled": true,
+        "X": 20,
+        "Y": 1,
+        "W": 442,
+        "H": 332,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0580c06b88834e1b6c4095415007d89e.gif": {
+        "Enabled": true,
+        "X": 100,
+        "Y": 0,
+        "W": 601,
+        "H": 451,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\0580c06b88834e1b6c4095415007d89e.full.mp4": {
+        "Enabled": true,
+        "X": 57,
+        "Y": 4,
+        "W": 354,
+        "H": 265,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\098ef83e7024dc7d14e756a2ae7727a0b3a27a029061775e836f6f1d98952495.mp4": {
+        "Enabled": true,
+        "X": 106,
+        "Y": 0,
+        "W": 1440,
+        "H": 1080,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\96c03776a26fd99a44b1457855a76491.gif": {
+        "Enabled": true,
+        "X": 27,
+        "Y": 349,
+        "W": 1220,
+        "H": 915,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\--9.gif": {
+        "Enabled": true,
+        "X": 0,
+        "Y": 52,
+        "W": 1200,
+        "H": 900,
         "Ver": 2
       }
     },
