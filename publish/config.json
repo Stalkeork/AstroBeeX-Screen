@@ -12,8 +12,8 @@
     "Color": "#FF6B35",
     "ShowTemp": true,
     "Position": 0,
-    "GridX": 0,
-    "GridY": 0
+    "GridX": 3,
+    "GridY": 2
   },
   "Gpu": {
     "Enabled": true,
@@ -21,7 +21,7 @@
     "Color": "#35C6FF",
     "ShowTemp": true,
     "Position": 1,
-    "GridX": 0,
+    "GridX": 3,
     "GridY": 1
   },
   "Ram": {
@@ -30,16 +30,17 @@
     "Color": "#4ADE80",
     "ShowTemp": true,
     "Position": 0,
-    "GridX": 0,
-    "GridY": 2
+    "GridX": 3,
+    "GridY": 0
   },
   "Media": {
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
     "IntervalSec": 300,
     "Shuffle": false,
-    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\02c709bc1d24def04dfe2ed86b740858.full.full.mp4",
+    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\402b9a19620ede174818bda8dfaaf12b.full.mp4",
     "VideoFps": 0,
     "FfmpegPath": "",
+    "OptimizeQuality": 95,
     "Crops": {
       "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0cc0ada2e4b218b0533ffb8f8bcd429a.gif": {
         "Enabled": true,
@@ -50,10 +51,10 @@
       },
       "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0a3611f22c0c45f8e4fd95bd1c0d7cfb.gif": {
         "Enabled": true,
-        "X": 50,
-        "Y": 2,
-        "W": 254,
-        "H": 191
+        "X": 26,
+        "Y": -1,
+        "W": 259,
+        "H": 194
       },
       "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0bc565909c46676d659ec1d7b1a8ea53.gif": {
         "Enabled": true,
@@ -124,6 +125,90 @@
         "Y": 95,
         "W": 445,
         "H": 334
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\0a3611f22c0c45f8e4fd95bd1c0d7cfb.full.mp4": {
+        "Enabled": true,
+        "X": 24,
+        "Y": 0,
+        "W": 360,
+        "H": 270
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\Customize-1779661203.mp4": {
+        "Enabled": true,
+        "X": 84,
+        "Y": 77,
+        "W": 201,
+        "H": 151
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\Customize-1779661203.full.mp4": {
+        "Enabled": true,
+        "X": 61,
+        "Y": 68,
+        "W": 359,
+        "H": 269
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\4259819239d3bbdf147bdf034c5c1816.gif": {
+        "Enabled": true,
+        "X": 106,
+        "Y": 0,
+        "W": 640,
+        "H": 480
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\4259819239d3bbdf147bdf034c5c1816.full.mp4": {
+        "Enabled": true,
+        "X": 27,
+        "Y": 2,
+        "W": 356,
+        "H": 267
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\4 (1).gif": {
+        "Enabled": true,
+        "X": 44,
+        "Y": 66,
+        "W": 555,
+        "H": 416
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\4 (1).full.mp4": {
+        "Enabled": true,
+        "X": 39,
+        "Y": 71,
+        "W": 261,
+        "H": 196
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0db858855322d1d37987c60eb49f8794.gif": {
+        "Enabled": true,
+        "X": 66,
+        "Y": 32,
+        "W": 643,
+        "H": 482
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\Customize-1779657974.mp4": {
+        "Enabled": true,
+        "X": 12,
+        "Y": 51,
+        "W": 305,
+        "H": 229
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\Customize-1779657974.fit.mp4": {
+        "Enabled": true,
+        "X": 9,
+        "Y": 34,
+        "W": 232,
+        "H": 174
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\402b9a19620ede174818bda8dfaaf12b.mp4": {
+        "Enabled": true,
+        "X": 209,
+        "Y": 190,
+        "W": 451,
+        "H": 338
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\402b9a19620ede174818bda8dfaaf12b.full.mp4": {
+        "Enabled": true,
+        "X": 55,
+        "Y": 37,
+        "W": 258,
+        "H": 194
       }
     },
     "OptimizedFolder": ""
