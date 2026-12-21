@@ -132,6 +132,7 @@ public partial class MainWindow : Window
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = c == 4 ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         void Set(Control c, int row, int col)
         {
             Grid.SetRow(c, row); Grid.SetColumn(c, col); grid.Children.Add(c);
@@ -177,6 +178,35 @@ public partial class MainWindow : Window
         font.SelectedItem = FontFamilies.FirstOrDefault(f => string.Equals(f.Source, g.Font, StringComparison.OrdinalIgnoreCase)) ?? FontFamilies[0];
         font.SelectionChanged += (_, _) => { if (font.SelectedItem is FontFamily f) { g.Font = f.Source; SaveGauge(g); } };
         Set(font, 1, 2);
+
+        // третья строка: интенсивность / яркость / размер
+        var tune = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
+        Slider MkSlider(double min, double max, double val, string tip, Action<double> apply)
+        {
+            var s = new Slider
+            {
+                Minimum = min, Maximum = max, Value = val, Width = 90,
+                Margin = new Thickness(0, 0, 10, 0), ToolTip = tip,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            s.ValueChanged += (_, e) => { if (e.OriginalSource is Slider) apply(Math.Round(e.NewValue)); };
+            return s;
+        }
+        TextBlock MkLabel(string t) => new TextBlock
+        {
+            Text = t,
+            Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 4, 0),
+        };
+        tune.Children.Add(MkLabel("интенс."));
+        tune.Children.Add(MkSlider(0, 100, Math.Clamp(g.FillOpacity, 0, 100), "Интенсивность заправки шкалы (прозрачность)", v => { g.FillOpacity = (int)v; SaveGauge(g); }));
+        tune.Children.Add(MkLabel("яркость"));
+        tune.Children.Add(MkSlider(0, 200, Math.Clamp(g.Brightness, 0, 200), "Яркость цвета шкалы", v => { g.Brightness = (int)v; SaveGauge(g); }));
+        tune.Children.Add(MkLabel("размер"));
+        tune.Children.Add(MkSlider(50, 150, Math.Clamp(g.Scale, 50, 150), "Размер шкалы, % от базового", v => { g.Scale = (int)v; SaveGauge(g); }));
+        Grid.SetRow(tune, 2); Grid.SetColumn(tune, 0); Grid.SetColumnSpan(tune, 6);
+        grid.Children.Add(tune);
 
         return grid;
     }

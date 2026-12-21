@@ -18,6 +18,12 @@ public class GaugeSettings
     public string Metric { get; set; } = "";
     /// <summary>Рисовать только форму шкалы, без цифр и подписи.</summary>
     public bool HideText { get; set; }
+    /// <summary>Интенсивность (прозрачность) заправки шкалы, 0..100.</summary>
+    public int FillOpacity { get; set; } = 100;
+    /// <summary>Яркость цвета шкалы, 0..200 (100 — как задан).</summary>
+    public int Brightness { get; set; } = 100;
+    /// <summary>Размер шкалы, 50..150 (проценты от базового).</summary>
+    public int Scale { get; set; } = 100;
     /// <summary>Устарело: 0..3 (углы). Используется только для миграции на сетку.</summary>
     public int Position { get; set; }
     /// <summary>Сеточное позиционирование: столбец 0..3, строка 0..2. -1 = мигрировать из Position.</summary>

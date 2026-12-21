@@ -58,7 +58,7 @@ public static class DashboardRenderer
             else
                 dc.DrawRectangle(BackgroundBrush, null, new Rect(0, 0, width, height));
 
-            int slot = SlotSize(width, height);
+            int baseSlot = SlotSize(width, height);
 
             foreach (var g in cfg.Gauges)
             {
@@ -69,6 +69,7 @@ public static class DashboardRenderer
                     "RAM" => (ram.UsagePercent, -1),
                     _ => (cpu.UsagePercent, cpu.Temperature),
                 };
+                int slot = (int)(baseSlot * Math.Clamp(g.Scale, 50, 150) / 100.0);
                 DrawGauge(dc, g, string.IsNullOrEmpty(g.Metric) ? "CPU" : g.Metric, usage, temp, slot, width, height);
             }
         }
@@ -120,6 +121,15 @@ public static class DashboardRenderer
     {
         var center = SlotCenter(g, slot, w, h);
         var color = ParseColor(g.Color, Colors.White);
+        // яркость пользователя (0..200)
+        int b = Math.Clamp(g.Brightness, 0, 200);
+        color = Color.FromRgb(
+            (byte)Math.Min(255, color.R * b / 100),
+            (byte)Math.Min(255, color.G * b / 100),
+            (byte)Math.Min(255, color.B * b / 100));
+        // интенсивность (прозрачность) заправки шкалы
+        byte alpha = (byte)(Math.Clamp(g.FillOpacity, 0, 100) * 255 / 100);
+        color = Color.FromArgb(alpha, color.R, color.G, color.B);
         int showTemp = g.ShowTemp ? temp : -2;
         var font = GetFont(g.Font);
         bool text = !g.HideText;
