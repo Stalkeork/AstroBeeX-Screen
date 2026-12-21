@@ -29,6 +29,10 @@ public class CropRect
     public int Y { get; set; }
     public int W { get; set; }
     public int H { get; set; }
+    /// <summary>Система координат: 2 = координаты источника (px).
+    /// 0/1 = легаси: для видео сохранялись в координатах 480-пиксельного
+    /// первого кадра (см. UpgradeCropForVideo).</summary>
+    public int Ver { get; set; }
 }
 
 public class MediaSettings
@@ -163,6 +167,27 @@ public class AppConfig
         if (!string.IsNullOrWhiteSpace(Media.OptimizedFolder))
             return Media.OptimizedFolder.Trim().Trim('"');
         return System.IO.Path.Combine(AppDir, "mediaoptimized");
+    }
+
+    /// <summary>Миграция кропов видео из системы координат 480-пиксельного
+    /// первого кадра (легаси: окно выбора рисовало выделение на уменьшенном
+    /// кадре) в координаты источника — в них работают ffmpeg и ApplyCrop.
+    /// Один раз на файл: масштабируем на srcW/480 и помечаем Ver=2.
+    /// Возвращает true, если кроп был изменён (нужно переконвертировать).</summary>
+    public bool UpgradeCropForVideo(string file, int srcW)
+    {
+        if (!Ffmpeg.IsVideo(file)) return false;
+        if (srcW <= 480) return false;
+        if (!Media.Crops.TryGetValue(file, out var c) || c.Ver >= 2) return false;
+        double s = srcW / 480.0;
+        c.X = (int)Math.Round(c.X * s);
+        c.Y = (int)Math.Round(c.Y * s);
+        c.W = (int)Math.Round(c.W * s);
+        c.H = (int)Math.Round(c.H * s);
+        c.Ver = 2;
+        Save();
+        Log.Info($"Crop: мигрирован кроп {System.IO.Path.GetFileName(file)} в координаты источника (x{s:0.###}) → {c.W}×{c.H} + {c.X},{c.Y}");
+        return true;
     }
 
     /// <summary>Применить пресет (настройки, не считая пресетов и COM-порта).</summary>

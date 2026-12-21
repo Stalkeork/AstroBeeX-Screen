@@ -158,11 +158,19 @@ public sealed class MediaSource
             {
                 // VideoFps <= 0 — нативная частота кадров оригинала (1:1)
                 int fps = _cfg.Media.VideoFps;
-                if (fps <= 0)
+                var ff = Ffmpeg.Find(_cfg.Media.FfmpegPath);
+                if (ff != null)
                 {
-                    var ff = Ffmpeg.Find(_cfg.Media.FfmpegPath);
-                    double native = ff != null ? Ffmpeg.ProbeFps(ff, file) : 0;
-                    fps = native > 0 ? (int)Math.Round(native) : 30;
+                    // кроп в координатах источника: старые кропы (легаси в
+                    // координатах 480-пиксельного первого кадра) мигрируем
+                    // до вычисления ключа кэша
+                    var (pw, ph) = Ffmpeg.ProbeSize(ff, file);
+                    _cfg.UpgradeCropForVideo(file, pw);
+                    if (fps <= 0)
+                    {
+                        double native = Ffmpeg.ProbeFps(ff, file);
+                        fps = native > 0 ? (int)Math.Round(native) : 30;
+                    }
                 }
                 // источники быстрее потолка (Media.FpsCap, селектор в окне
                 // конвертера) прореживаются при извлечении (длительность

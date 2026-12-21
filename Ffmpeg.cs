@@ -67,8 +67,10 @@ public static class Ffmpeg
     }
 
     /// <summary>
-    /// Фильтр-цепочка: вырезка области (координаты источника), уменьшение до 480 px
-    /// (панель 320x240 — больше не нужно) и чётные размеры (mjpeg требует).
+    /// Фильтр-цепочка: вырезка области (координаты источника), уменьшение до
+    /// maxDim px и чётные размеры (mjpeg требует). maxDim &lt;= 0 — без
+    /// уменьшения (первый кадр окна выбора области: его координаты должны
+    /// совпадать с координатами источника, иначе кроп уезжает).
     /// Если область выходит за края файла — её пересечение с файлом вырезается
     /// и добирается чёрным до полного размера области (как в превью), а не
     /// сдвигается ffmpeg'ом (иначе картинка уезжает в сторону).
@@ -101,8 +103,15 @@ public static class Ffmpeg
                 sb.Append($"pad={crop.W}:{crop.H}:{ix - crop.X}:{iy - crop.Y}:black,");
             }
         }
-        sb.Append($"scale={maxDim}:{maxDim}:force_original_aspect_ratio=decrease:flags=bicubic,");
-        sb.Append("scale=trunc(iw/2)*2:trunc(ih/2)*2");
+        if (maxDim > 0)
+        {
+            sb.Append($"scale={maxDim}:{maxDim}:force_original_aspect_ratio=decrease:flags=bicubic,");
+            sb.Append("scale=trunc(iw/2)*2:trunc(ih/2)*2");
+        }
+        else if (sb.Length > 0 && sb.ToString().EndsWith(','))
+        {
+            sb.Length--; // хвостовая запятая после crop при отсутствии scale
+        }
         return sb.ToString();
     }
 
@@ -166,7 +175,8 @@ public static class Ffmpeg
         {
             if (File.Exists(outJpg)) { try { File.Delete(outJpg); } catch { } }
             var (sw, sh) = ProbeSize(ffmpeg, input);
-            if (RunFirstFrame(ffmpeg, input, outJpg, FilterChain(crop, sw, sh))) return true;
+            // без уменьшения: координаты первого кадра = координаты источника
+            if (RunFirstFrame(ffmpeg, input, outJpg, FilterChain(crop, sw, sh, 0))) return true;
             // фолбэк: без фильтра (некоторые декодеры не любят цепочку)
             return RunFirstFrame(ffmpeg, input, outJpg, null);
         }

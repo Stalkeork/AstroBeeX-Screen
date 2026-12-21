@@ -152,6 +152,10 @@ public partial class MediaCropWindow : Window
             img.Freeze();
             _src = img;
             CropPreview.Source = img;
+            // первый кадр теперь в координатах источника: старые кропы
+            // (сохранённые в координатах 480-пиксельного кадра) мигрируем
+            // до инициализации выделения
+            _cfg.UpgradeCropForVideo(srcPath, img.PixelWidth);
         }
         catch (Exception ex) { SetStatus("Ошибка загрузки: " + ex.Message); }
         InitSelection(srcPath);
@@ -316,6 +320,7 @@ public partial class MediaCropWindow : Window
             X = (int)_sel.X, Y = (int)_sel.Y,
             W = (int)_sel.Width,
             H = (int)_sel.Height,
+            Ver = 2,
         };
         _cfg.Media.Crops[file] = crop;
         _cfg.Save();
@@ -560,6 +565,7 @@ public partial class MediaCropWindow : Window
             X = (int)_sel.X, Y = (int)_sel.Y,
             W = (int)_sel.Width,
             H = (int)_sel.Height,
+            Ver = 2,
         };
         _cfg.Media.Crops[file] = crop;
         _cfg.Save();
