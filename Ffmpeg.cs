@@ -243,10 +243,10 @@ public static class Ffmpeg
 
     /// <summary>Копия 1: оптимизированная, исходные пропорции, уменьшенное разрешение
     /// и качество. Частота кадров — как в оригинале (без -r).</summary>
-    public static bool OptimizeFull(string ffmpeg, string input, string outPath, int maxDim = 480)
+    public static bool OptimizeFull(string ffmpeg, string input, string outPath, int maxDim = 480, int quality = 90)
     {
         string chain = $"scale={maxDim}:{maxDim}:force_original_aspect_ratio=decrease:flags=lanczos";
-        return RunOptimize(ffmpeg, input, outPath, chain);
+        return RunOptimize(ffmpeg, input, outPath, chain, quality);
     }
 
     /// <summary>Копия 2: подогнанная под экран. Если область целиком внутри файла —
@@ -254,7 +254,7 @@ public static class Ffmpeg
     /// Если область выходит за границы — вписка + чёрные поля.
     /// Частота кадров — как в оригинале.</summary>
     public static bool OptimizeFit(string ffmpeg, string input, string outPath,
-        CropRect? area, int srcW, int srcH, int tw = 320, int th = 240)
+        CropRect? area, int srcW, int srcH, int tw = 320, int th = 240, int quality = 90)
     {
         string chain;
         if (area != null && area.W > 0 && area.H > 0)
@@ -293,7 +293,7 @@ public static class Ffmpeg
             chain = $"scale={tw}:{th}:force_original_aspect_ratio=decrease:flags=lanczos," +
                     $"pad={tw}:{th}:(ow-iw)/2:(oh-ih)/2";
         }
-        return RunOptimize(ffmpeg, input, outPath, chain);
+        return RunOptimize(ffmpeg, input, outPath, chain, quality);
     }
 
     private static readonly Dictionary<string, bool> _x264Cache = new();
@@ -317,19 +317,27 @@ public static class Ffmpeg
         return has;
     }
 
-    private static bool RunOptimize(string ffmpeg, string input, string outPath, string chain)
+    private static bool RunOptimize(string ffmpeg, string input, string outPath, string chain, int quality = 90)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(outPath) ?? ".");
+            quality = Math.Clamp(quality, 50, 100);
             var sb = new StringBuilder();
             sb.Append($"-y -i \"{input}\" ");
             sb.Append($"-vf \"{chain}\" ");
-            // всё выводим в mp4; в минимальных сборках ffmpeg нет libx264 — фолбэк mpeg4
+            // всё выводим в mp4; в минимальных сборках ffmpeg нет libx264 — фолбэк mpeg4.
+            // качество 50..100 → crf 40..18 (x264) или q:v 31..3 (mpeg4, ниже — лучше)
             if (HasX264(ffmpeg))
-                sb.Append("-c:v libx264 -crf 32 -preset veryfast -an -pix_fmt yuv420p ");
+            {
+                int crf = Math.Clamp(40 - quality * 22 / 100, 18, 40);
+                sb.Append($"-c:v libx264 -crf {crf} -preset veryfast -an -pix_fmt yuv420p ");
+            }
             else
-                sb.Append("-c:v mpeg4 -q:v 8 -an ");
+            {
+                int qv = Math.Clamp(31 - (quality - 50) * 28 / 50, 2, 31);
+                sb.Append($"-c:v mpeg4 -q:v {qv} -an ");
+            }
             sb.Append($"\"{outPath}\"");
 
             var psi = new ProcessStartInfo(ffmpeg, sb.ToString())

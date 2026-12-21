@@ -37,6 +37,7 @@ public partial class MediaCropWindow : Window
     {
         InitializeComponent();
         _cfg = cfg;
+        InitQualitySlider();
 
         // перерисовка области после раскладки и при ресайзе окна —
         // иначе маркеры рисуются в нулевой laid-out-области
@@ -490,6 +491,27 @@ public partial class MediaCropWindow : Window
         RedrawSelection();
     }
 
+    // ---------- слайдер качества копий ----------
+
+    private bool _initQuality;
+
+    private void InitQualitySlider()
+    {
+        _initQuality = true;
+        QualityCopySlider.Value = Math.Clamp(_cfg.Media.OptimizeQuality, 50, 100);
+        QualityCopyValue.Text = ((int)QualityCopySlider.Value).ToString();
+        _initQuality = false;
+    }
+
+    private void CopyQuality_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (QualityCopyValue == null) return;
+        QualityCopyValue.Text = ((int)QualityCopySlider.Value).ToString();
+        if (_initQuality) return;
+        _cfg.Media.OptimizeQuality = (int)QualityCopySlider.Value;
+        _cfg.Save();
+    }
+
     // ---------- сохранение / конвертация ----------
 
     private void SaveCrop_Click(object sender, RoutedEventArgs e)
@@ -559,8 +581,9 @@ public partial class MediaCropWindow : Window
         {
             string full = Ffmpeg.OutPathFor(file, outDir, ".full");
             string fit = Ffmpeg.OutPathFor(file, outDir, ".fit");
-            bool okFull = Ffmpeg.OptimizeFull(ffmpeg, file, full);
-            bool okFit = Ffmpeg.OptimizeFit(ffmpeg, file, fit, area, sw, sh);
+            int q = Math.Clamp(_cfg.Media.OptimizeQuality, 50, 100);
+            bool okFull = Ffmpeg.OptimizeFull(ffmpeg, file, full, 480, q);
+            bool okFit = Ffmpeg.OptimizeFit(ffmpeg, file, fit, area, sw, sh, 320, 240, q);
             Dispatcher.BeginInvoke(() =>
             {
                 OptimizeButton.IsEnabled = true;

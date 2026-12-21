@@ -42,6 +42,8 @@ public class MediaSettings
     public int VideoFps { get; set; } = 10;
     /// <summary>Путь к ffmpeg; пусто — автопоиск.</summary>
     public string FfmpegPath { get; set; } = "";
+    /// <summary>Качество оптимизированных копий (50..100), слайдер в окне конвертера.</summary>
+    public int OptimizeQuality { get; set; } = 90;
     /// <summary>Области вырезки по полным путям файлов.</summary>
     public Dictionary<string, CropRect> Crops { get; set; } = new();
     /// <summary>Папка оптимизированных копий; пусто — авто:

@@ -26,6 +26,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0">
@@ -42,13 +43,22 @@
         </Border>
 
         <DockPanel Grid.Row="2" Margin="0,8,0,0">
+            <TextBlock Text="Качество копий" Foreground="#B8C0CA" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <Slider x:Name="QualityCopySlider" Minimum="50" Maximum="100" Width="220"
+                    VerticalAlignment="Center" ValueChanged="CopyQuality_Changed"/>
+            <TextBlock x:Name="QualityCopyValue" Foreground="#E2E8F0" VerticalAlignment="Center" Margin="6,0,12,0"/>
+            <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center" Margin="12,0,0,0"
+                       Text="Влияет на размер и качество оптимизированных копий (full/fit)."/>
+        </DockPanel>
+
+        <DockPanel Grid.Row="3" Margin="0,8,0,0">
             <CheckBox x:Name="LockAspectCheck" Content="Пропорции экранчика 4:3" IsChecked="True"
                       Foreground="#E2E8F0" VerticalAlignment="Center"/>
             <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center"
                        Text="Область может выходить за файл — по краям останутся чёрные полосы."/>
         </DockPanel>
 
-        <Grid Grid.Row="3" Margin="0,6,0,0">
+        <Grid Grid.Row="4" Margin="0,6,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
                 <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
@@ -67,7 +77,7 @@
             <Button Grid.Column="8" HorizontalAlignment="Right" Content="Вся картинка" Click="ResetCrop_Click"/>
         </Grid>
 
-        <DockPanel Grid.Row="4" Margin="0,6,0,0">
+        <DockPanel Grid.Row="5" Margin="0,6,0,0">
             <TextBlock x:Name="CropStatus" Foreground="#8A939E" VerticalAlignment="Center"
                        TextWrapping="Wrap"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
