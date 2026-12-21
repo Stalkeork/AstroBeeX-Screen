@@ -1,0 +1,173 @@
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace AstroScreen;
+
+public class GaugeSettings
+{
+    public bool Enabled { get; set; }
+    /// <summary>0=Текст, 1=Шкала, 2=Кольцо</summary>
+    public int Style { get; set; } = 2;
+    public string Color { get; set; } = "#FF6B35";
+    public bool ShowTemp { get; set; } = true;
+    /// <summary>Устарело: 0..3 (углы). Используется только для миграции на сетку.</summary>
+    public int Position { get; set; }
+    /// <summary>Сеточное позиционирование: столбец 0..3, строка 0..2. -1 = мигрировать из Position.</summary>
+    public int GridX { get; set; } = -1;
+    public int GridY { get; set; } = -1;
+
+    [JsonIgnore] public int GX => GridX >= 0 ? Math.Clamp(GridX, 0, 3) : Math.Clamp(Position % 4, 0, 3);
+    [JsonIgnore] public int GY => GridY >= 0 ? Math.Clamp(GridY, 0, 2) : 0;
+}
+
+/// <summary>Область вырезки кадра (для «замостки» медиа на весь экран).</summary>
+public class CropRect
+{
+    public bool Enabled { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
+    public int W { get; set; }
+    public int H { get; set; }
+}
+
+public class MediaSettings
+{
+    public string Folder { get; set; } = "";
+    public int IntervalSec { get; set; } = 10;
+    public bool Shuffle { get; set; }
+    /// <summary>Несменное медиа: путь к файлу (картинка / GIF / видео).</summary>
+    public string StaticFile { get; set; } = "";
+    /// <summary>Частота кадров при извлечении видео (fps).</summary>
+    public int VideoFps { get; set; } = 10;
+    /// <summary>Путь к ffmpeg; пусто — автопоиск.</summary>
+    public string FfmpegPath { get; set; } = "";
+    /// <summary>Области вырезки по полным путям файлов.</summary>
+    public Dictionary<string, CropRect> Crops { get; set; } = new();
+    /// <summary>Папка оптимизированных копий; пусто — авто:
+    /// &lt;папка медиа&gt;\mediaoptimized или AppDir\mediaoptimized.</summary>
+    public string OptimizedFolder { get; set; } = "";
+}
+
+/// <summary>Сохранённый пресет: снимок настроек (режим, шкалы, медиа-опции).</summary>
+public class Preset
+{
+    public string Name { get; set; } = "";
+    public string Data { get; set; } = "";
+}
+
+public class AppConfig
+{
+    public string Mode { get; set; } = "dashboard"; // dashboard | media | static
+    public int Brightness { get; set; } = 80;
+    /// <summary>0..3 (умножить на 90 — градусы поворота картинки)</summary>
+    public int Rotation { get; set; } = 0;
+    public int JpegQuality { get; set; } = 90;
+    /// <summary>"auto" или имя COM-порта</summary>
+    public string ComPort { get; set; } = "auto";
+    public bool StartWithWindows { get; set; }
+    /// <summary>Совместный режим: метрики поверх медиа-фонa.</summary>
+    public bool Overlay { get; set; }
+    public GaugeSettings Cpu { get; set; } = new() { Enabled = true, GridX = 0, GridY = 0 };
+    public GaugeSettings Gpu { get; set; } = new() { Enabled = true, GridX = 2, GridY = 0, Color = "#35C6FF" };
+    public GaugeSettings Ram { get; set; } = new() { Enabled = false, GridX = 1, GridY = 0, Color = "#4ADE80" };
+    public MediaSettings Media { get; set; } = new();
+    public List<Preset> Presets { get; set; } = new();
+
+    [JsonIgnore]
+    public string Path => System.IO.Path.Combine(AppDir, "config.json");
+
+    public static string AppDir => AppContext.BaseDirectory;
+
+    public static AppConfig Load()
+    {
+        try
+        {
+            var path = System.IO.Path.Combine(AppDir, "config.json");
+            if (File.Exists(path))
+            {
+                var json = File.ReadAllText(path);
+                var cfg = JsonSerializer.Deserialize<AppConfig>(json, new JsonSerializerOptions
+                {
+                    Converters = { new JsonStringEnumConverter() },
+                    PropertyNameCaseInsensitive = true,
+                });
+                if (cfg != null) return cfg;
+            }
+        }
+        catch { }
+        var def = new AppConfig();
+        def.Save();
+        return def;
+    }
+
+    public void Save()
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(Path, json);
+        }
+        catch { }
+    }
+
+    /// <summary>Снимок текущих настроек для пресета.</summary>
+    public string Snapshot()
+    {
+        var copy = new AppConfig
+        {
+            Mode = Mode,
+            Brightness = Brightness,
+            Rotation = Rotation,
+            JpegQuality = JpegQuality,
+            Overlay = Overlay,
+            Cpu = Cpu,
+            Gpu = Gpu,
+            Ram = Ram,
+        };
+        copy.Media = new MediaSettings
+        {
+            Folder = Media.Folder,
+            IntervalSec = Media.IntervalSec,
+            Shuffle = Media.Shuffle,
+            StaticFile = Media.StaticFile,
+            VideoFps = Media.VideoFps,
+        };
+        return JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    /// <summary>Папка для оптимизированных копий: всегда внутри папки программы
+    /// (AppDir\mediaoptimized), чтобы не вкладываться в саму себя при повторных
+    /// конвертациях. Можно переопределить в config.json (Media.OptimizedFolder).</summary>
+    public string GetOptimizedDir()
+    {
+        if (!string.IsNullOrWhiteSpace(Media.OptimizedFolder))
+            return Media.OptimizedFolder.Trim().Trim('"');
+        return System.IO.Path.Combine(AppDir, "mediaoptimized");
+    }
+
+    /// <summary>Применить пресет (настройки, не считая пресетов и COM-порта).</summary>
+    public bool ApplySnapshot(string json)
+    {
+        try
+        {
+            var s = JsonSerializer.Deserialize<AppConfig>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (s == null) return false;
+            Mode = s.Mode;
+            Brightness = s.Brightness;
+            Rotation = s.Rotation;
+            JpegQuality = s.JpegQuality;
+            Overlay = s.Overlay;
+            Cpu = s.Cpu;
+            Gpu = s.Gpu;
+            Ram = s.Ram;
+            Media.Folder = s.Media.Folder;
+            Media.IntervalSec = s.Media.IntervalSec;
+            Media.Shuffle = s.Media.Shuffle;
+            Media.StaticFile = s.Media.StaticFile;
+            Media.VideoFps = s.Media.VideoFps;
+            return true;
+        }
+        catch { return false; }
+    }
+}

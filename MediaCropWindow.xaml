@@ -1,0 +1,81 @@
+<Window x:Class="AstroScreen.MediaCropWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Область и конвертация медиа"
+        Width="860" Height="620"
+        WindowStartupLocation="CenterOwner"
+        Background="#14181E">
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="LabelStyle">
+            <Setter Property="Foreground" Value="#B8C0CA"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="4,3"/>
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,3"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0">
+            <Button DockPanel.Dock="Right" Content="Обзор…" Click="Browse_Click"/>
+            <TextBox x:Name="FilePathBox" LostFocus="FileBox_Changed"/>
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="#0B0E12" BorderBrush="#2A313B" BorderThickness="1" Margin="0,8">
+            <Grid>
+                <Image x:Name="CropPreview" Stretch="Uniform"
+                       MouseWheel="Preview_MouseWheel"/>
+                <Canvas x:Name="CropCanvas"/>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="0,8,0,0">
+            <CheckBox x:Name="LockAspectCheck" Content="Пропорции экранчика 4:3" IsChecked="True"
+                      Foreground="#E2E8F0" VerticalAlignment="Center"/>
+            <TextBlock DockPanel.Dock="Right" Foreground="#8A939E" VerticalAlignment="Center"
+                       Text="Область может выходить за файл — по краям останутся чёрные полосы."/>
+        </DockPanel>
+
+        <Grid Grid.Row="3" Margin="0,6,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="X" Style="{StaticResource LabelStyle}"/>
+            <TextBox Grid.Column="1" x:Name="XBox" LostFocus="CropNumbers_Changed"/>
+            <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource LabelStyle}"/>
+            <TextBox Grid.Column="3" x:Name="YBox" LostFocus="CropNumbers_Changed"/>
+            <TextBlock Grid.Column="4" Text="Ширина" Style="{StaticResource LabelStyle}"/>
+            <TextBox Grid.Column="5" x:Name="WBox" LostFocus="CropNumbers_Changed"/>
+            <TextBlock Grid.Column="6" Text="Высота" Style="{StaticResource LabelStyle}"/>
+            <TextBox Grid.Column="7" x:Name="HBox" LostFocus="CropNumbers_Changed"/>
+            <Button Grid.Column="8" HorizontalAlignment="Right" Content="Вся картинка" Click="ResetCrop_Click"/>
+        </Grid>
+
+        <DockPanel Grid.Row="4" Margin="0,6,0,0">
+            <TextBlock x:Name="CropStatus" Foreground="#8A939E" VerticalAlignment="Center"
+                       TextWrapping="Wrap"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="OptimizeButton" Content="Создать оптимизированные копии" Click="Optimize_Click"/>
+                <Button x:Name="ConvertButton" Content="Конвертировать видео в кадры" Click="Convert_Click"/>
+                <Button Content="Сохранить область" Click="SaveCrop_Click"/>
+                <Button Content="Закрыть" Click="Close_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>
