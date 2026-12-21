@@ -37,7 +37,7 @@
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
     "IntervalSec": 300,
     "Shuffle": false,
-    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\402b9a19620ede174818bda8dfaaf12b.full.mp4",
+    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\098ef83e7024dc7d14e756a2ae7727a0b3a27a029061775e836f6f1d98952495.full.mp4",
     "VideoFps": 0,
     "FfmpegPath": "",
     "OptimizeQuality": 95,
@@ -209,6 +209,13 @@
         "Y": 37,
         "W": 258,
         "H": 194
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\098ef83e7024dc7d14e756a2ae7727a0b3a27a029061775e836f6f1d98952495.full.mp4": {
+        "Enabled": true,
+        "X": 61,
+        "Y": 12,
+        "W": 406,
+        "H": 305
       }
     },
     "OptimizedFolder": ""
