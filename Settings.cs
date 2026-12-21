@@ -42,10 +42,22 @@ public class MediaSettings
     /// Значения выше 30 приводятся к 30 (устройство показывает ~30 fps; более
     /// быстрый источник прореживается при извлечении с сохранением длительности).</summary>
     public int VideoFps { get; set; } = 10;
+    /// <summary>Потолок частоты кадров при извлечении видео (1..120), селектор
+    /// в окне конвертера. Источники быстрее этого значения прореживаются при
+    /// извлечении с сохранением длительности. 30 — темп, который экранчик
+    /// гарантированно показывает; 60+ — эксперимент: канал (USB CDC, ~2 мс
+    /// на кадр) 60 fps держит, вопрос в том, успевает ли прошивка панели.
+    /// Смена значения меняет ключ кэша — видео переконвертируется.</summary>
+    public int FpsCap { get; set; } = 30;
     /// <summary>Путь к ffmpeg; пусто — автопоиск.</summary>
     public string FfmpegPath { get; set; } = "";
     /// <summary>Качество оптимизированных копий (50..100), слайдер в окне конвертера.</summary>
     public int OptimizeQuality { get; set; } = 90;
+    /// <summary>Бюджет кадров на одно видео: если кадров больше — прореживание
+    /// с сохранением длительности. Больше кадров — плавнее анимация на экранчике,
+    /// но больше памяти (~20 КБ на кадр) и времени загрузки. Селектор в окне
+    /// конвертера.</summary>
+    public int MaxFrames { get; set; } = 1500;
     /// <summary>Области вырезки по полным путям файлов.</summary>
     public Dictionary<string, CropRect> Crops { get; set; } = new();
     /// <summary>Папка оптимизированных копий; пусто — авто:
@@ -136,6 +148,8 @@ public class AppConfig
             Shuffle = Media.Shuffle,
             StaticFile = Media.StaticFile,
             VideoFps = Media.VideoFps,
+            FpsCap = Media.FpsCap,
+            MaxFrames = Media.MaxFrames,
         };
         return JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true });
     }
@@ -170,6 +184,8 @@ public class AppConfig
             Media.Shuffle = s.Media.Shuffle;
             Media.StaticFile = s.Media.StaticFile;
             Media.VideoFps = s.Media.VideoFps;
+            Media.FpsCap = Math.Clamp(s.Media.FpsCap, 1, 120);
+            Media.MaxFrames = s.Media.MaxFrames > 0 ? s.Media.MaxFrames : 1500;
             return true;
         }
         catch { return false; }

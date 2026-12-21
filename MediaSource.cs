@@ -164,9 +164,10 @@ public sealed class MediaSource
                     double native = ff != null ? Ffmpeg.ProbeFps(ff, file) : 0;
                     fps = native > 0 ? (int)Math.Round(native) : 30;
                 }
-                // источники быстрее 30 fps прореживаются при извлечении (длительность
+                // источники быстрее потолка (Media.FpsCap, селектор в окне
+                // конвертера) прореживаются при извлечении (длительность
                 // сохраняется); задержки кадров ниже считаются по этому же темпу
-                fps = Ffmpeg.ClampFps(fps);
+                fps = Ffmpeg.ClampFps(fps, _cfg.Media.FpsCap);
                 var dir = Ffmpeg.CacheDir(file, fps, CropFor(file));
                 var cached = Directory.Exists(dir) ? Directory.GetFiles(dir, "f_*.jpg") : Array.Empty<string>();
                 if (cached.Length > 0)
@@ -232,12 +233,15 @@ public sealed class MediaSource
     {
         fps = Math.Clamp(fps, 1, 120);
         int ms = 1000 / fps;
-        // длинные видео: прореживаем, чтобы не раздувать память
-        int step = (int)Math.Ceiling(frameFiles.Length / (double)MaxFramesPerItem);
+        // длинные видео: прореживаем до бюджета кадров (селектор в окне
+        // конвертера, Media.MaxFrames), чтобы не раздувать память.
+        // Прореживание с сохранением длительности: задержка кадра умножается на шаг.
+        int maxFrames = Math.Clamp(_cfg.Media.MaxFrames, 100, 15000);
+        int step = (int)Math.Ceiling(frameFiles.Length / (double)maxFrames);
         if (step > 1) ms *= step;
 
-        var frames = new List<MediaFrame>(Math.Min(frameFiles.Length, MaxFramesPerItem));
-        for (int i = 0; i < frameFiles.Length && frames.Count < MaxFramesPerItem; i += step)
+        var frames = new List<MediaFrame>(Math.Min(frameFiles.Length, maxFrames));
+        for (int i = 0; i < frameFiles.Length && frames.Count < maxFrames; i += step)
         {
             try
             {
@@ -408,6 +412,18 @@ public sealed class MediaSource
     /// <summary>Кадры текущего элемента (для таймлайна).</summary>
     public List<MediaFrame>? CurrentFrames =>
         _cache.TryGetValue(Source, out var f) ? f : null;
+
+    /// <summary>Минимальная задержка кадров текущей анимации, мс — темп тика
+    /// для отправки (16 мс при 60 fps). Нет анимации — 30 мс.</summary>
+    public int MinFrameDelayMs
+    {
+        get
+        {
+            var f = CurrentFrames;
+            if (f == null || f.Count == 0) return 30;
+            return (int)Math.Round(f.Min(x => Math.Max(x.Delay.TotalMilliseconds, 1)));
+        }
+    }
 
     /// <summary>Индекс кадра, который должен показываться в момент tSec от начала
     /// анимации (таймлайн с зацикливанием; кадры дублируются, если источник медленнее

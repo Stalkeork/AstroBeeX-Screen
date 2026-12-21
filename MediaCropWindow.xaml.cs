@@ -38,6 +38,7 @@ public partial class MediaCropWindow : Window
         InitializeComponent();
         _cfg = cfg;
         InitQualitySlider();
+        InitSelectors();
 
         // перерисовка области после раскладки и при ресайзе окна —
         // иначе маркеры рисуются в нулевой laid-out-области
@@ -512,6 +513,48 @@ public partial class MediaCropWindow : Window
         _cfg.Save();
     }
 
+    // ---------- селекторы частоты кадров и бюджета кадров ----------
+
+    private static readonly int[] FpsCapOptions = { 15, 24, 30, 60, 120 };
+    private static readonly int[] MaxFramesOptions = { 500, 1500, 3000, 6000, 12000 };
+    private bool _initSelectors;
+
+    private void InitSelectors()
+    {
+        _initSelectors = true;
+        FpsCapCombo.ItemsSource = FpsCapOptions;
+        FpsCapCombo.SelectedItem = NearestOption(FpsCapOptions, _cfg.Media.FpsCap);
+        MaxFramesCombo.ItemsSource = MaxFramesOptions;
+        MaxFramesCombo.SelectedItem = NearestOption(MaxFramesOptions, _cfg.Media.MaxFrames);
+        _initSelectors = false;
+    }
+
+    /// <summary>Ближайший вариант из списка (большего — если точного нет).</summary>
+    private static int NearestOption(int[] options, int value)
+    {
+        foreach (var o in options) if (o == value) return o;
+        foreach (var o in options) if (o > value) return o;
+        return options[^1];
+    }
+
+    private void FpsCap_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initSelectors || FpsCapCombo.SelectedItem is not int cap) return;
+        if (cap == _cfg.Media.FpsCap) return;
+        _cfg.Media.FpsCap = cap;
+        _cfg.Save();
+        SetStatus($"Потолок {cap} fps. Кэш под новый темп создастся при конвертации/загрузке видео заново.");
+    }
+
+    private void MaxFrames_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initSelectors || MaxFramesCombo.SelectedItem is not int frames) return;
+        if (frames == _cfg.Media.MaxFrames) return;
+        _cfg.Media.MaxFrames = frames;
+        _cfg.Save();
+        SetStatus($"Бюджет кадров: {frames}. Длинные видео прореживаются до него с сохранением длительности.");
+    }
+
     // ---------- сохранение / конвертация ----------
 
     private void SaveCrop_Click(object sender, RoutedEventArgs e)
@@ -543,8 +586,15 @@ public partial class MediaCropWindow : Window
         NormalizeSelection();
         bool full = IsFullFrame;
         var crop = full ? null : new CropRect { Enabled = true, X = (int)_sel.X, Y = (int)_sel.Y, W = (int)_sel.Width, H = (int)_sel.Height };
-        // тот же потолок 30 fps, что и в MediaSource: ключ кэша и темп совпадают
-        int fps = Ffmpeg.ClampFps(_cfg.Media.VideoFps);
+        // тот же порядок, что в MediaSource: VideoFps<=0 — нативная частота
+        // оригинала, затем потолок Media.FpsCap (селектор выше)
+        int fps = _cfg.Media.VideoFps;
+        if (fps <= 0)
+        {
+            double native = Ffmpeg.ProbeFps(ffmpeg, file);
+            fps = native > 0 ? (int)Math.Round(native) : 30;
+        }
+        fps = Ffmpeg.ClampFps(fps, _cfg.Media.FpsCap);
         var dir = Ffmpeg.CacheDir(file, fps, crop);
         SetStatus("Конвертация…");
         bool ok = Ffmpeg.Extract(ffmpeg, file, dir, fps, crop, out var err);

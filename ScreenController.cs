@@ -18,7 +18,8 @@ public sealed class ScreenController : IDisposable
     private readonly MediaSource _media = new();
 
     private DispatcherTimer? _dashboardTimer;   // опрос метрик + рендер
-    private DispatcherTimer? _gifTimer;         // покадровое воспроизведение анимаций
+    private CancellationTokenSource? _animCts;  // цикл покадровой анимации
+    private Task? _animLoop;
     private DispatcherTimer? _slideshowTimer;   // смена картинок (режим media)
     private System.Threading.Timer? _reconnectTimer;
     private System.Threading.Timer? _keepAliveTimer;
@@ -46,7 +47,15 @@ public sealed class ScreenController : IDisposable
     {
         Config = config;
         _ui = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        // повышаем разрешение системного таймера до ~1 мс: DispatcherTimer с
+        // интервалом 16–17 fps-кадров иначе квантуется до 15,6 мс
+        timeBeginPeriod(1);
     }
+
+    [System.Runtime.InteropServices.DllImport("winmm.dll")]
+    private static extern uint timeBeginPeriod(uint ms);
+    [System.Runtime.InteropServices.DllImport("winmm.dll")]
+    private static extern uint timeEndPeriod(uint ms);
 
     private readonly System.Windows.Threading.Dispatcher _ui;
 
@@ -56,9 +65,6 @@ public sealed class ScreenController : IDisposable
 
         _dashboardTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1000) };
         _dashboardTimer.Tick += async (_, _) => await DashboardTickAsync();
-
-        _gifTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
-        _gifTimer.Tick += GifTick;
 
         _slideshowTimer = new DispatcherTimer();
         _slideshowTimer.Tick += (_, _) => AdvanceSlideshow();
@@ -296,8 +302,8 @@ public sealed class ScreenController : IDisposable
     private void ShowPreview(BitmapSource frame)
     {
         // превью должно показывать те же distinct-кадры, что и экранчик:
-        // троттл не выше темпа анимации (~30 fps), иначе в превью «меньше кадров»
-        if ((DateTime.Now - _lastPreview).TotalMilliseconds < 25) return;
+        // троттл чуть ниже самого быстрого темпа (60 fps = 16 мс на кадр)
+        if ((DateTime.Now - _lastPreview).TotalMilliseconds < 14) return;
         _lastPreview = DateTime.Now;
         FrameShown?.Invoke(frame);
     }
@@ -389,7 +395,7 @@ public sealed class ScreenController : IDisposable
     {
         if (_media.IsAnimated)
         {
-            _gifTimer!.Start();
+            StartAnimLoop();
             _animTime = 0;
             _animSource = _media.Source;
             _lastTickTime = DateTime.Now;
@@ -403,18 +409,40 @@ public sealed class ScreenController : IDisposable
 
     private void StopTimers()
     {
-        _gifTimer?.Stop();
+        _animCts?.Cancel();
         _slideshowTimer?.Stop();
     }
 
-    // Анимации (GIF/видео): таймлайн с целевым темпом ~30 fps.
-    // Устройство показывает каждый полученный кадр своим (~30fps) тактом,
-    // поэтому кадры источника дублируются до 30 fps — иначе анимация идёт в замедлении.
+    // Анимации (GIF/видео): таймлайн по задержкам кадров. Тик-цикл — отдельная
+    // задача с Task.Delay по минимальной задержке кадров (16–17 мс при 60 fps):
+    // DispatcherTimer на 16 мс не тянет (квант ~15,6 мс → реальные 31 мс),
+    // а канал отправляет кадр за ~2 мс, так что ограничение — только темп тика.
+    // Кадры медленнее таймера дублируются по времени — анимация не спешит.
     private double _animTime;
     private string _animSource = "";
     private DateTime _lastTickTime = DateTime.MinValue;
 
-    private void GifTick(object? sender, EventArgs e)
+    /// <summary>Запускает цикл тиков с интервалом = минимальная задержка кадров
+    /// текущей анимации (пересчитывается на каждом тике — при смене источника
+    /// темп подхватывается сам).</summary>
+    private void StartAnimLoop()
+    {
+        _animCts?.Cancel();
+        var ct = _animCts = new CancellationTokenSource();
+        _animLoop = Task.Run(async () =>
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                int ms = Math.Clamp(_media.MinFrameDelayMs, 12, 33);
+                try { await Task.Delay(ms, ct.Token); }
+                catch (OperationCanceledException) { break; }
+                try { _ui.BeginInvoke(new Action(GifTick)); }
+                catch { break; }
+            }
+        });
+    }
+
+    private void GifTick()
     {
         if (Config.Mode == "dashboard") return;
         if (!_media.IsAnimated) return;
@@ -496,11 +524,12 @@ public sealed class ScreenController : IDisposable
     {
         _cts?.Cancel();
         _dashboardTimer?.Stop();
-        _gifTimer?.Stop();
+        _animCts?.Cancel();
         _slideshowTimer?.Stop();
         _reconnectTimer?.Dispose();
         _keepAliveTimer?.Dispose();
         _lcd.Dispose();
         _metrics.Dispose();
+        timeEndPeriod(1);
     }
 }
