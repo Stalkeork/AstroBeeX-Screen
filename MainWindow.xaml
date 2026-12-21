@@ -39,7 +39,7 @@
             <Setter Property="Padding" Value="10,4"/>
         </Style>
         <DataTemplate x:Key="FontPreviewTemplate">
-            <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
+            <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="Black"/>
         </DataTemplate>
     </Window.Resources>
 
