@@ -1,5 +1,5 @@
 {
-  "Mode": "static",
+  "Mode": "media",
   "Brightness": 80,
   "Rotation": 0,
   "JpegQuality": 90,
@@ -37,11 +37,11 @@
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
     "IntervalSec": 300,
     "Shuffle": false,
-    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\--9.fit.mp4",
+    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\30e40970547e0eaf76518b68a0755808.fit.mp4",
     "VideoFps": 0,
     "FpsCap": 60,
     "FfmpegPath": "",
-    "OptimizeQuality": 75,
+    "OptimizeQuality": 95,
     "FrameBudgetMB": 96,
     "Crops": {
       "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\0cc0ada2e4b218b0533ffb8f8bcd429a.gif": {
@@ -306,6 +306,22 @@
         "Y": 52,
         "W": 1200,
         "H": 900,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\--9.full.mp4": {
+        "Enabled": true,
+        "X": 0,
+        "Y": 11,
+        "W": 430,
+        "H": 322,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\30e40970547e0eaf76518b68a0755808.mp4": {
+        "Enabled": true,
+        "X": 390,
+        "Y": 0,
+        "W": 1920,
+        "H": 1440,
         "Ver": 2
       }
     },
