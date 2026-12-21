@@ -106,6 +106,16 @@ public static class Ffmpeg
         return sb.ToString();
     }
 
+    /// <summary>Потолок темпа для кэша кадров: устройство показывает каждый кадр
+    /// своим (~30fps) тактом, поэтому кадры быстрее 30 fps никогда не будут видно.
+    /// Источники 50/60/120 fps прореживаются при извлечении (-r 30 выбрасывает
+    /// каждый второй кадр и СОХРАНЯЕТ длительность), а задержки таймлайна считаются
+    /// по фактическому темпу — иначе анимация играла бы быстрее оригинала.</summary>
+    public const int MaxFps = 30;
+
+    /// <summary>Приводит заданную частоту кадров к допустимому диапазону 1..30.</summary>
+    public static int ClampFps(int fps) => Math.Clamp(fps, 1, MaxFps);
+
     /// <summary>Извлекает кадры видео в outDir (f_0000.jpg, f_0001.jpg, ...).
     /// fps &lt;= 0 — без -r, то есть как в оригинале (нативная частота кадров).</summary>
     public static bool Extract(string ffmpeg, string input, string outDir, int fps, CropRect? crop, out string error)
@@ -120,7 +130,7 @@ public static class Ffmpeg
             // кадры воспроизведения — в разрешении панельки 320x240:
             // меньше RAM и кодирование; первый кадр для выбора области остаётся 480
             sb.Append($"-vf \"{FilterChain(crop, sw, sh, 320)}\" ");
-            if (fps > 0) sb.Append($"-r {Math.Clamp(fps, 1, 30)} ");
+            if (fps > 0) sb.Append($"-r {ClampFps(fps)} ");
             sb.Append($"-q:v 3 \"{Path.Combine(outDir, "f_%04d.jpg")}\"");
 
             var psi = new ProcessStartInfo(ffmpeg, sb.ToString())

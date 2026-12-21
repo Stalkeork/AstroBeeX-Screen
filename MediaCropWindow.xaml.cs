@@ -543,9 +543,11 @@ public partial class MediaCropWindow : Window
         NormalizeSelection();
         bool full = IsFullFrame;
         var crop = full ? null : new CropRect { Enabled = true, X = (int)_sel.X, Y = (int)_sel.Y, W = (int)_sel.Width, H = (int)_sel.Height };
-        var dir = Ffmpeg.CacheDir(file, _cfg.Media.VideoFps, crop);
+        // тот же потолок 30 fps, что и в MediaSource: ключ кэша и темп совпадают
+        int fps = Ffmpeg.ClampFps(_cfg.Media.VideoFps);
+        var dir = Ffmpeg.CacheDir(file, fps, crop);
         SetStatus("Конвертация…");
-        bool ok = Ffmpeg.Extract(ffmpeg, file, dir, _cfg.Media.VideoFps, crop, out var err);
+        bool ok = Ffmpeg.Extract(ffmpeg, file, dir, fps, crop, out var err);
         if (ok)
         {
             int n = Directory.GetFiles(dir, "f_*.jpg").Length;

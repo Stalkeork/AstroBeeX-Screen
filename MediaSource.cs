@@ -164,6 +164,9 @@ public sealed class MediaSource
                     double native = ff != null ? Ffmpeg.ProbeFps(ff, file) : 0;
                     fps = native > 0 ? (int)Math.Round(native) : 30;
                 }
+                // источники быстрее 30 fps прореживаются при извлечении (длительность
+                // сохраняется); задержки кадров ниже считаются по этому же темпу
+                fps = Ffmpeg.ClampFps(fps);
                 var dir = Ffmpeg.CacheDir(file, fps, CropFor(file));
                 var cached = Directory.Exists(dir) ? Directory.GetFiles(dir, "f_*.jpg") : Array.Empty<string>();
                 if (cached.Length > 0)

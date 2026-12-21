@@ -38,7 +38,9 @@ public class MediaSettings
     public bool Shuffle { get; set; }
     /// <summary>Несменное медиа: путь к файлу (картинка / GIF / видео).</summary>
     public string StaticFile { get; set; } = "";
-    /// <summary>Частота кадров при извлечении видео (fps).</summary>
+    /// <summary>Частота кадров при извлечении видео (fps); 0 — как в оригинале.
+    /// Значения выше 30 приводятся к 30 (устройство показывает ~30 fps; более
+    /// быстрый источник прореживается при извлечении с сохранением длительности).</summary>
     public int VideoFps { get; set; } = 10;
     /// <summary>Путь к ffmpeg; пусто — автопоиск.</summary>
     public string FfmpegPath { get; set; } = "";
