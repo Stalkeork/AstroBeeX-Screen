@@ -265,8 +265,9 @@ public sealed class ScreenController : IDisposable
 
     private void ShowPreview(BitmapSource frame)
     {
-        // превью в окне обновляем реже, чем send-поток, чтобы не грузить UI-поток
-        if ((DateTime.Now - _lastPreview).TotalMilliseconds < 120) return;
+        // превью должно показывать те же distinct-кадры, что и экранчик:
+        // троттл не выше темпа анимации (~30 fps), иначе в превью «меньше кадров»
+        if ((DateTime.Now - _lastPreview).TotalMilliseconds < 25) return;
         _lastPreview = DateTime.Now;
         FrameShown?.Invoke(frame);
     }
