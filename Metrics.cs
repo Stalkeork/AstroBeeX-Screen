@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Management;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 public class CpuMetrics
 {

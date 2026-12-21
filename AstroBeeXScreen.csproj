@@ -7,11 +7,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>AstroScreen</AssemblyName>
-    <RootNamespace>AstroScreen</RootNamespace>
+    <AssemblyName>AstroBeeXScreen</AssemblyName>
+    <RootNamespace>AstroBeeXScreen</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>1.0.0</Version>
-    <Product>AstroScreen</Product>
+    <Product>AstroBeeX Screen</Product>
     <Description>Lightweight Jungle Leopard Astroshel LCD controller</Description>
   </PropertyGroup>
 

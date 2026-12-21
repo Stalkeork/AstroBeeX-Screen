@@ -2,13 +2,14 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using WinForms = System.Windows.Forms;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 public partial class MainWindow : Window
 {
@@ -603,7 +604,7 @@ public partial class MainWindow : Window
     // ---------- Автозапуск ----------
 
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValueName = "AstroScreen";
+    private const string RunValueName = "AstroBeeXScreen";
 
     private static bool IsAutoStartEnabled()
     {
@@ -657,5 +658,62 @@ public partial class MainWindow : Window
         _allowClose = true;
         Close();
         ((App)Application.Current).ExitApp();
+    }
+
+    private void InfoLink_Click(object sender, MouseButtonEventArgs e)
+    {
+        var about = new Window
+        {
+            Title = "Информация",
+            Width = 430,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = this,
+            ResizeMode = ResizeMode.NoResize,
+            Background = new SolidColorBrush(Color.FromRgb(0x12, 0x16, 0x1C)),
+            ShowInTaskbar = false,
+        };
+
+        var panel = new StackPanel { Margin = new Thickness(20, 18, 20, 16) };
+
+        void Add(string text, double size, Brush? color, bool bold = false, Thickness? margin = null)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = text,
+                FontSize = size,
+                FontWeight = bold ? FontWeights.Bold : FontWeights.Normal,
+                Foreground = color ?? new SolidColorBrush(Color.FromRgb(0xC9, 0xD1, 0xDA)),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = margin ?? new Thickness(0, 0, 0, 8),
+            });
+        }
+
+        Add("AstroBeeX Screen", 17, new SolidColorBrush(Color.FromRgb(0x35, 0xC6, 0xFF)), true, new Thickness(0, 0, 0, 4));
+        Add("экран кулера", 12, new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)), false, new Thickness(0, 0, 0, 12));
+        Add("Лёгкая программа для вывода картинок, GIF и видео, а также метрик " +
+            "CPU / GPU / RAM / VRAM на экранчик кулера (Jungle Leopard Astroshel V2G, " +
+            "подключение по USB). Альтернатива оригинальной JungleLeopard: свой конвертер " +
+            "медиа, пресеты, киберпанк-интерфейс настроек.", 12, new SolidColorBrush(Color.FromRgb(0xC9, 0xD1, 0xDA)));
+        Add("Версия 1.0.0", 11, new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)), false, new Thickness(0, 4, 0, 12));
+
+        var authorLine = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) };
+        var authorRun = new Run("Автор: ") { Foreground = new SolidColorBrush(Color.FromRgb(0xC9, 0xD1, 0xDA)) };
+        var nameRun = new Run("Stalkeork") { Foreground = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA)), FontWeight = FontWeights.Bold };
+        authorLine.Inlines.Add(authorRun);
+        authorLine.Inlines.Add(nameRun);
+        panel.Children.Add(authorLine);
+
+        var modelLine = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) };
+        modelLine.Inlines.Add(new Run("qwen4 35b a4b") { Foreground = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA)), FontWeight = FontWeights.Bold });
+        modelLine.Inlines.Add(new Run(" — локальная модель") { Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0x9E)) });
+        panel.Children.Add(modelLine);
+
+        var closeBtn = new Button { Content = "Закрыть", Padding = new Thickness(16, 4, 16, 4), HorizontalAlignment = HorizontalAlignment.Right };
+        closeBtn.Click += (_, _) => about.Close();
+        panel.Children.Add(closeBtn);
+
+        about.Content = panel;
+        about.ShowDialog();
     }
 }

@@ -81,7 +81,7 @@
       "Color": "#35C6FF",
       "ShowTemp": true,
       "Font": "NY Bricks",
-      "Metric": "GPU",
+      "Metric": "CPU",
       "HideText": false,
       "FillOpacity": 100,
       "Brightness": 118,
@@ -98,7 +98,7 @@
       "Color": "#35C6FF",
       "ShowTemp": true,
       "Font": "Underground(FONT BY LYAJKA)",
-      "Metric": "CPU",
+      "Metric": "GPU",
       "HideText": false,
       "FillOpacity": 100,
       "Brightness": 122,
@@ -111,24 +111,27 @@
     },
     {
       "Enabled": true,
-      "Style": 1,
-      "Color": "#FF6B35",
+      "Style": 3,
+      "Color": "#A78BFA",
       "ShowTemp": false,
       "Font": "",
       "Metric": "VRAM",
       "HideText": false,
-      "FillOpacity": 100,
-      "Brightness": 100,
-      "Scale": 100,
-      "FreeX": 160,
-      "FreeY": 210
+      "FillOpacity": 54,
+      "Brightness": 139,
+      "Scale": 50,
+      "Position": 0,
+      "GridX": -1,
+      "GridY": -1,
+      "FreeX": 68,
+      "FreeY": 67
     }
   ],
   "Media": {
-    "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
+    "Folder": "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized",
     "IntervalSec": 60,
     "Shuffle": true,
-    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\250d54e3774f51a0bc83b34109ec4a5f4c905a46d9bc84ea63aee2c84136ff17.full.mp4",
+    "StaticFile": "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\402b9a19620ede174818bda8dfaaf12b.full.fit.mp4",
     "VideoFps": 0,
     "FpsCap": 60,
     "FfmpegPath": "",
@@ -183,7 +186,7 @@
         "H": 448,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\---1.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\---1.full.mp4": {
         "Enabled": true,
         "X": 263,
         "Y": 96,
@@ -191,7 +194,7 @@
         "H": 327,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\3b246ca456e4cccb65775ea8d0fd16ba (1).full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\3b246ca456e4cccb65775ea8d0fd16ba (1).full.mp4": {
         "Enabled": true,
         "X": 133,
         "Y": 191,
@@ -199,7 +202,7 @@
         "H": 157,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\250d54e3774f51a0bc83b34109ec4a5f4c905a46d9bc84ea63aee2c84136ff17.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\250d54e3774f51a0bc83b34109ec4a5f4c905a46d9bc84ea63aee2c84136ff17.full.mp4": {
         "Enabled": true,
         "X": 2,
         "Y": 25,
@@ -215,7 +218,7 @@
         "H": 225,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\5.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\5.full.mp4": {
         "Enabled": true,
         "X": 60,
         "Y": 0,
@@ -223,7 +226,7 @@
         "H": 270,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\2fb9ce224f3fdde257e8a6d0e8324b3c.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\2fb9ce224f3fdde257e8a6d0e8324b3c.full.mp4": {
         "Enabled": true,
         "X": 6,
         "Y": 95,
@@ -231,7 +234,7 @@
         "H": 334,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\0a3611f22c0c45f8e4fd95bd1c0d7cfb.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\0a3611f22c0c45f8e4fd95bd1c0d7cfb.full.mp4": {
         "Enabled": true,
         "X": 24,
         "Y": 0,
@@ -247,7 +250,7 @@
         "H": 151,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\Customize-1779661203.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\Customize-1779661203.full.mp4": {
         "Enabled": true,
         "X": 61,
         "Y": 68,
@@ -263,7 +266,7 @@
         "H": 480,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\4259819239d3bbdf147bdf034c5c1816.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\4259819239d3bbdf147bdf034c5c1816.full.mp4": {
         "Enabled": true,
         "X": 27,
         "Y": 2,
@@ -279,7 +282,7 @@
         "H": 416,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\4 (1).full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\4 (1).full.mp4": {
         "Enabled": true,
         "X": 39,
         "Y": 71,
@@ -303,7 +306,7 @@
         "H": 229,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\Customize-1779657974.fit.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\Customize-1779657974.fit.mp4": {
         "Enabled": true,
         "X": 9,
         "Y": 34,
@@ -319,7 +322,7 @@
         "H": 338,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\402b9a19620ede174818bda8dfaaf12b.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\402b9a19620ede174818bda8dfaaf12b.full.mp4": {
         "Enabled": true,
         "X": 55,
         "Y": 37,
@@ -327,7 +330,7 @@
         "H": 194,
         "Ver": 0
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\098ef83e7024dc7d14e756a2ae7727a0b3a27a029061775e836f6f1d98952495.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\098ef83e7024dc7d14e756a2ae7727a0b3a27a029061775e836f6f1d98952495.full.mp4": {
         "Enabled": true,
         "X": 61,
         "Y": 12,
@@ -351,7 +354,7 @@
         "H": 1000,
         "Ver": 2
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\2488500 - Callie Manyakis Marie Splatoon Squid_Sisters animated.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\2488500 - Callie Manyakis Marie Splatoon Squid_Sisters animated.full.mp4": {
         "Enabled": true,
         "X": 20,
         "Y": 1,
@@ -367,7 +370,7 @@
         "H": 451,
         "Ver": 2
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\0580c06b88834e1b6c4095415007d89e.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\0580c06b88834e1b6c4095415007d89e.full.mp4": {
         "Enabled": true,
         "X": 57,
         "Y": 4,
@@ -399,7 +402,7 @@
         "H": 900,
         "Ver": 2
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\--9.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\--9.full.mp4": {
         "Enabled": true,
         "X": 0,
         "Y": 11,
@@ -415,7 +418,7 @@
         "H": 1440,
         "Ver": 2
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\30e40970547e0eaf76518b68a0755808.fit.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\30e40970547e0eaf76518b68a0755808.fit.mp4": {
         "Enabled": false,
         "X": 0,
         "Y": 0,
@@ -423,7 +426,7 @@
         "H": 240,
         "Ver": 2
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\650142602850467870.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\650142602850467870.full.mp4": {
         "Enabled": true,
         "X": 0,
         "Y": 60,
@@ -439,7 +442,7 @@
         "H": 1050,
         "Ver": 2
       },
-      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\07c469b11fb139858b1d164112c20c06.full.mp4": {
+      "K:\\JLcustom\\AstroBeeX Screen\\publish\\mediaoptimized\\07c469b11fb139858b1d164112c20c06.full.mp4": {
         "Enabled": true,
         "X": 53,
         "Y": 6,
@@ -450,5 +453,10 @@
     },
     "OptimizedFolder": ""
   },
-  "Presets": []
+  "Presets": [
+    {
+      "Name": "\u041F\u0440\u0435\u0441\u0435\u0442 1",
+      "Data": "{\r\n  \u0022Mode\u0022: \u0022static\u0022,\r\n  \u0022Brightness\u0022: 80,\r\n  \u0022Rotation\u0022: 0,\r\n  \u0022JpegQuality\u0022: 90,\r\n  \u0022ComPort\u0022: \u0022auto\u0022,\r\n  \u0022StartWithWindows\u0022: false,\r\n  \u0022Overlay\u0022: true,\r\n  \u0022Cpu\u0022: {\r\n    \u0022Enabled\u0022: true,\r\n    \u0022Style\u0022: 6,\r\n    \u0022Color\u0022: \u0022#FF6B35\u0022,\r\n    \u0022ShowTemp\u0022: true,\r\n    \u0022Font\u0022: \u0022\u0022,\r\n    \u0022Metric\u0022: \u0022CPU\u0022,\r\n    \u0022HideText\u0022: false,\r\n    \u0022FillOpacity\u0022: 100,\r\n    \u0022Brightness\u0022: 100,\r\n    \u0022Scale\u0022: 100,\r\n    \u0022Position\u0022: 0,\r\n    \u0022GridX\u0022: 0,\r\n    \u0022GridY\u0022: 2,\r\n    \u0022FreeX\u0022: 275,\r\n    \u0022FreeY\u0022: 224\r\n  },\r\n  \u0022Gpu\u0022: {\r\n    \u0022Enabled\u0022: true,\r\n    \u0022Style\u0022: 4,\r\n    \u0022Color\u0022: \u0022#35C6FF\u0022,\r\n    \u0022ShowTemp\u0022: true,\r\n    \u0022Font\u0022: \u0022\u0022,\r\n    \u0022Metric\u0022: \u0022GPU\u0022,\r\n    \u0022HideText\u0022: false,\r\n    \u0022FillOpacity\u0022: 100,\r\n    \u0022Brightness\u0022: 100,\r\n    \u0022Scale\u0022: 100,\r\n    \u0022Position\u0022: 1,\r\n    \u0022GridX\u0022: 3,\r\n    \u0022GridY\u0022: 2,\r\n    \u0022FreeX\u0022: 34,\r\n    \u0022FreeY\u0022: 26\r\n  },\r\n  \u0022Ram\u0022: {\r\n    \u0022Enabled\u0022: true,\r\n    \u0022Style\u0022: 8,\r\n    \u0022Color\u0022: \u0022#FFFFFF\u0022,\r\n    \u0022ShowTemp\u0022: true,\r\n    \u0022Font\u0022: \u0022RUSStarcraft\u0022,\r\n    \u0022Metric\u0022: \u0022RAM\u0022,\r\n    \u0022HideText\u0022: false,\r\n    \u0022FillOpacity\u0022: 100,\r\n    \u0022Brightness\u0022: 100,\r\n    \u0022Scale\u0022: 100,\r\n    \u0022Position\u0022: 0,\r\n    \u0022GridX\u0022: 3,\r\n    \u0022GridY\u0022: 1,\r\n    \u0022FreeX\u0022: 24,\r\n    \u0022FreeY\u0022: 222\r\n  },\r\n  \u0022Gauges\u0022: [\r\n    {\r\n      \u0022Enabled\u0022: true,\r\n      \u0022Style\u0022: 6,\r\n      \u0022Color\u0022: \u0022#A78BFA\u0022,\r\n      \u0022ShowTemp\u0022: true,\r\n      \u0022Font\u0022: \u0022NFS font(FIX BY LYAJKA)\u0022,\r\n      \u0022Metric\u0022: \u0022RAM\u0022,\r\n      \u0022HideText\u0022: false,\r\n      \u0022FillOpacity\u0022: 51,\r\n      \u0022Brightness\u0022: 114,\r\n      \u0022Scale\u0022: 101,\r\n      \u0022Position\u0022: 0,\r\n      \u0022GridX\u0022: 0,\r\n      \u0022GridY\u0022: 2,\r\n      \u0022FreeX\u0022: 271,\r\n      \u0022FreeY\u0022: 225\r\n    },\r\n    {\r\n      \u0022Enabled\u0022: true,\r\n      \u0022Style\u0022: 4,\r\n      \u0022Color\u0022: \u0022#35C6FF\u0022,\r\n      \u0022ShowTemp\u0022: true,\r\n      \u0022Font\u0022: \u0022NY Bricks\u0022,\r\n      \u0022Metric\u0022: \u0022CPU\u0022,\r\n      \u0022HideText\u0022: false,\r\n      \u0022FillOpacity\u0022: 100,\r\n      \u0022Brightness\u0022: 118,\r\n      \u0022Scale\u0022: 100,\r\n      \u0022Position\u0022: 1,\r\n      \u0022GridX\u0022: 3,\r\n      \u0022GridY\u0022: 2,\r\n      \u0022FreeX\u0022: 46,\r\n      \u0022FreeY\u0022: 221\r\n    },\r\n    {\r\n      \u0022Enabled\u0022: true,\r\n      \u0022Style\u0022: 2,\r\n      \u0022Color\u0022: \u0022#35C6FF\u0022,\r\n      \u0022ShowTemp\u0022: true,\r\n      \u0022Font\u0022: \u0022Underground(FONT BY LYAJKA)\u0022,\r\n      \u0022Metric\u0022: \u0022GPU\u0022,\r\n      \u0022HideText\u0022: false,\r\n      \u0022FillOpacity\u0022: 100,\r\n      \u0022Brightness\u0022: 122,\r\n      \u0022Scale\u0022: 97,\r\n      \u0022Position\u0022: 0,\r\n      \u0022GridX\u0022: -1,\r\n      \u0022GridY\u0022: -1,\r\n      \u0022FreeX\u0022: 41,\r\n      \u0022FreeY\u0022: 158\r\n    },\r\n    {\r\n      \u0022Enabled\u0022: true,\r\n      \u0022Style\u0022: 3,\r\n      \u0022Color\u0022: \u0022#A78BFA\u0022,\r\n      \u0022ShowTemp\u0022: false,\r\n      \u0022Font\u0022: \u0022\u0022,\r\n      \u0022Metric\u0022: \u0022VRAM\u0022,\r\n      \u0022HideText\u0022: false,\r\n      \u0022FillOpacity\u0022: 54,\r\n      \u0022Brightness\u0022: 139,\r\n      \u0022Scale\u0022: 50,\r\n      \u0022Position\u0022: 0,\r\n      \u0022GridX\u0022: -1,\r\n      \u0022GridY\u0022: -1,\r\n      \u0022FreeX\u0022: 68,\r\n      \u0022FreeY\u0022: 67\r\n    }\r\n  ],\r\n  \u0022Media\u0022: {\r\n    \u0022Folder\u0022: \u0022K:\\\\JLcustom\\\\AstroBeeXScreen\\\\publish\\\\mediaoptimized\u0022,\r\n    \u0022IntervalSec\u0022: 60,\r\n    \u0022Shuffle\u0022: true,\r\n    \u0022StaticFile\u0022: \u0022K:\\\\JLcustom\\\\AstroBeeXScreen\\\\publish\\\\mediaoptimized\\\\402b9a19620ede174818bda8dfaaf12b.full.fit.mp4\u0022,\r\n    \u0022VideoFps\u0022: 0,\r\n    \u0022FpsCap\u0022: 60,\r\n    \u0022FfmpegPath\u0022: \u0022\u0022,\r\n    \u0022OptimizeQuality\u0022: 90,\r\n    \u0022FrameBudgetMB\u0022: 96,\r\n    \u0022Crops\u0022: {},\r\n    \u0022OptimizedFolder\u0022: \u0022\u0022\r\n  },\r\n  \u0022Presets\u0022: []\r\n}"
+    }
+  ]
 }

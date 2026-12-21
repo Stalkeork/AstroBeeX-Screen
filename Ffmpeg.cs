@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 /// <summary>Поиск ffmpeg и извлечение кадров из видео (crop + fps).</summary>
 public static class Ffmpeg
@@ -243,7 +243,7 @@ public static class Ffmpeg
         foreach (var ch in key) hash = (hash * 31) + ch;
         string dir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AstroScreen", "cache", hash.ToString("X8"));
+            "AstroBeeXScreen", "cache", hash.ToString("X8"));
         return dir;
     }
 

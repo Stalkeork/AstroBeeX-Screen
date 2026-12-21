@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 /// <summary>
 /// Киберпанк-обрамление карточки: неоновая рамка, угловые скобки и бегущие

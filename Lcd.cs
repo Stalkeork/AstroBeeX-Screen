@@ -1,6 +1,6 @@
 using System.IO.Ports;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 /// <summary>
 /// Протокол LCD Jungle Leopard Astroshel (VID_264A PID_233D, "LCD_V1").

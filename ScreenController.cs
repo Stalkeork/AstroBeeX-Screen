@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 /// <summary>
 /// Оркестратор: подключение к экрану, рендер кадров, отправка, таймеры.

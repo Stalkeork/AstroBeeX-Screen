@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 /// <summary>
 /// Рисует кадр монитора CPU/GPU/RAM в пропорциях панели (320x240, горизонтальная).

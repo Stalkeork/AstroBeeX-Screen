@@ -1,12 +1,12 @@
 using System.IO;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 /// <summary>Минимальный файловый лог для диагностики.</summary>
 public static class Log
 {
     private static readonly object _lock = new();
-    public static string Path { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, "astroscreen.log");
+    public static string Path { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, "astrobeexscreen.log");
 
     public static void Info(string msg) => Write("INFO", msg);
     public static void Error(string msg) => Write("ERR ", msg);

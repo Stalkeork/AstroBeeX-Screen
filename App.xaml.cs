@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using WinForms = System.Windows.Forms;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 public partial class App : Application
 {
@@ -17,7 +17,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _mutex = new Mutex(true, "AstroScreen_SingleInstance", out bool createdNew);
+        _mutex = new Mutex(true, "AstroBeeXScreen_SingleInstance", out bool createdNew);
         if (!createdNew)
         {
             // уже запущен — показать существующее окно невозможно из другого процесса, просто выходим
@@ -74,7 +74,7 @@ public partial class App : Application
     {
         try
         {
-            Console.WriteLine("=== AstroScreen test ===");
+            Console.WriteLine("=== AstroBeeXScreen test ===");
             using var m = new MetricsCollector();
             for (int i = 0; i < 3; i++)
             {
@@ -109,7 +109,7 @@ public partial class App : Application
         _tray = new WinForms.NotifyIcon
         {
             Icon = CreateTrayIcon(),
-            Text = "AstroScreen — экран кулера",
+            Text = "AstroBeeX Screen — экран кулера",
             Visible = true,
         };
         var menu = new WinForms.ContextMenuStrip();

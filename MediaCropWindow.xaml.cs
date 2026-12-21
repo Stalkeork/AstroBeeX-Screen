@@ -6,7 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
-namespace AstroScreen;
+namespace AstroBeeXScreen;
 
 /// <summary>
 /// Выбор области вырезки (drag по превью) и конвертация видео в кадры через ffmpeg.
@@ -109,7 +109,7 @@ public partial class MediaCropWindow : Window
                 SetStatus("ffmpeg не найден — превью видео недоступно, область и конвертацию можно сохранить.");
                 return;
             }
-            var tmp = Path.Combine(Path.GetTempPath(), "astroscreen_first.jpg");
+            var tmp = Path.Combine(Path.GetTempPath(), "astrobeexscreen_first.jpg");
             System.Threading.Tasks.Task.Run(() =>
             {
                 bool ok = Ffmpeg.ExtractFirstFrame(ffmpeg, path, tmp, null);
@@ -658,7 +658,7 @@ public partial class MediaCropWindow : Window
                 else
                 {
                     SetStatus("Ошибка конвертации (" +
-                        (okFull ? "копия fit" : "копия full") + "). Смотрите astroscreen.log");
+                        (okFull ? "копия fit" : "копия full") + "). Смотрите astrobeexscreen.log");
                 }
             });
         });
@@ -699,7 +699,7 @@ public partial class MediaCropWindow : Window
                     Saved?.Invoke();
                 }
                 else
-                    SetStatus("Ошибка конвертации копии fit. Смотрите astroscreen.log");
+                    SetStatus("Ошибка конвертации копии fit. Смотрите astrobeexscreen.log");
             });
         });
     }
