@@ -28,6 +28,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0">
@@ -86,17 +87,18 @@
             <Button Grid.Column="8" HorizontalAlignment="Right" Content="Вся картинка" Click="ResetCrop_Click"/>
         </Grid>
 
-        <DockPanel Grid.Row="6" Margin="0,6,0,0">
-            <TextBlock x:Name="CropStatus" Foreground="#8A939E" VerticalAlignment="Center"
-                       TextWrapping="Wrap"/>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="OptimizeButton" Content="Создать оптимизированные копии" Click="Optimize_Click"/>
-                <Button x:Name="FitButton" Content="Создать fit" Click="OptimizeFitOnly_Click"
-                        ToolTip="Создать только копию .fit — подгонка под экран по выделенной области. Можно после копии full."/>
-                <Button x:Name="ConvertButton" Content="Конвертировать видео в кадры" Click="Convert_Click"/>
-                <Button Content="Сохранить область" Click="SaveCrop_Click"/>
-                <Button Content="Закрыть" Click="Close_Click"/>
-            </StackPanel>
-        </DockPanel>
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button x:Name="OptimizeButton" Content="Создать оптимизированные копии" Click="Optimize_Click"/>
+            <Button x:Name="FitButton" Content="Создать fit" Click="OptimizeFitOnly_Click"
+                    ToolTip="Создать только копию .fit — подгонка под экран по выделенной области. Можно после копии full."/>
+            <Button x:Name="ConvertButton" Content="Конвертировать видео в кадры" Click="Convert_Click"/>
+            <Button Content="Сохранить область" Click="SaveCrop_Click"/>
+            <Button Content="Закрыть" Click="Close_Click"/>
+        </StackPanel>
+
+        <!-- статус — отдельной строкой ПОД кнопками: длинные сообщения
+             больше не загораживают их справа -->
+        <TextBlock Grid.Row="7" x:Name="CropStatus" Foreground="#8A939E" Margin="0,4,0,0"
+                   TextWrapping="Wrap"/>
     </Grid>
 </Window>

@@ -282,6 +282,9 @@
                                        TextWrapping="Wrap"
                                        Text="Выделение области — чтобы замостить медиа на весь экран; видео конвертируется в кадры через ffmpeg."/>
                         </StackPanel>
+
+                        <TextBlock Foreground="#FF6B35" Margin="0,6,0,0"
+                                   Text="Мало фпс? Используй встроенный конвертор"/>
                     </StackPanel>
                 </GroupBox>
 
