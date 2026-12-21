@@ -8,42 +8,45 @@
   "Overlay": true,
   "Cpu": {
     "Enabled": true,
-    "Style": 1,
+    "Style": 6,
     "Color": "#FF6B35",
     "ShowTemp": true,
+    "Font": "",
     "Position": 0,
     "GridX": 0,
     "GridY": 2,
-    "FreeX": 40,
-    "FreeY": 40
+    "FreeX": 275,
+    "FreeY": 224
   },
   "Gpu": {
     "Enabled": true,
-    "Style": 2,
+    "Style": 4,
     "Color": "#35C6FF",
     "ShowTemp": true,
+    "Font": "",
     "Position": 1,
     "GridX": 3,
     "GridY": 2,
-    "FreeX": 200,
-    "FreeY": 40
+    "FreeX": 31,
+    "FreeY": 16
   },
   "Ram": {
     "Enabled": false,
-    "Style": 2,
+    "Style": 8,
     "Color": "#4ADE80",
     "ShowTemp": true,
+    "Font": "",
     "Position": 0,
     "GridX": 3,
     "GridY": 1,
-    "FreeX": 120,
-    "FreeY": 40
+    "FreeX": 185,
+    "FreeY": 215
   },
   "Media": {
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
     "IntervalSec": 60,
     "Shuffle": true,
-    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\30e40970547e0eaf76518b68a0755808.fit.mp4",
+    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\402b9a19620ede174818bda8dfaaf12b.full.fit.mp4",
     "VideoFps": 0,
     "FpsCap": 60,
     "FfmpegPath": "",
@@ -336,6 +339,30 @@
         "Y": 0,
         "W": 320,
         "H": 240,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\650142602850467870.full.mp4": {
+        "Enabled": true,
+        "X": 0,
+        "Y": 60,
+        "W": 481,
+        "H": 360,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\JungleLeopard\\ScreenTheme\\User\\07c469b11fb139858b1d164112c20c06.gif": {
+        "Enabled": true,
+        "X": 294,
+        "Y": 17,
+        "W": 1399,
+        "H": 1050,
+        "Ver": 2
+      },
+      "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\07c469b11fb139858b1d164112c20c06.full.mp4": {
+        "Enabled": true,
+        "X": 53,
+        "Y": 6,
+        "W": 321,
+        "H": 241,
         "Ver": 2
       }
     },
