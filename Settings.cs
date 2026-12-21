@@ -11,6 +11,9 @@ public class GaugeSettings
     public int Style { get; set; } = 2;
     public string Color { get; set; } = "#FF6B35";
     public bool ShowTemp { get; set; } = true;
+    /// <summary>Шрифт вывода (Source установленного шрифта Windows);
+    /// пусто / «Segoe UI» — системный.</summary>
+    public string Font { get; set; } = "";
     /// <summary>Устарело: 0..3 (углы). Используется только для миграции на сетку.</summary>
     public int Position { get; set; }
     /// <summary>Сеточное позиционирование: столбец 0..3, строка 0..2. -1 = мигрировать из Position.</summary>

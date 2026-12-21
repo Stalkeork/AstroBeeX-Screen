@@ -80,6 +80,25 @@ public partial class MainWindow : Window
             RamColor.Items.Add(new ComboBoxItem { Content = $"{name} ({hex})" });
         }
 
+        // Стили вывода — из единого списка DashboardRenderer.StyleNames
+        CpuStyle.Items.Clear(); GpuStyle.Items.Clear(); RamStyle.Items.Clear();
+        foreach (var s in DashboardRenderer.StyleNames)
+        {
+            CpuStyle.Items.Add(s);
+            GpuStyle.Items.Add(s);
+            RamStyle.Items.Add(s);
+        }
+
+        // Шрифты: установленные в Windows (плюс Segoe UI первым как «системный»)
+        var families = new List<FontFamily> { new FontFamily("Segoe UI") };
+        foreach (var f in Fonts.SystemFontFamilies) families.Add(f);
+        CpuFont.ItemsSource = families;
+        GpuFont.ItemsSource = families;
+        RamFont.ItemsSource = families;
+        CpuFont.SelectedItem = families.FirstOrDefault(f => string.Equals(f.Source, Config.Cpu.Font, StringComparison.OrdinalIgnoreCase)) ?? families[0];
+        GpuFont.SelectedItem = families.FirstOrDefault(f => string.Equals(f.Source, Config.Gpu.Font, StringComparison.OrdinalIgnoreCase)) ?? families[0];
+        RamFont.SelectedItem = families.FirstOrDefault(f => string.Equals(f.Source, Config.Ram.Font, StringComparison.OrdinalIgnoreCase)) ?? families[0];
+
         RefreshPortList();
 
         ModeDashboard.IsChecked = Config.Mode == "dashboard";
@@ -115,7 +134,7 @@ public partial class MainWindow : Window
     {
         enabled.IsChecked = g.Enabled;
         if (temp != null) temp.IsChecked = g.ShowTemp;
-        style.SelectedIndex = Math.Clamp(g.Style, 0, 2);
+        style.SelectedIndex = Math.Clamp(g.Style, 0, DashboardRenderer.StyleNames.Length - 1);
         SelectColor(color, g.Color);
     }
 
@@ -270,6 +289,7 @@ public partial class MainWindow : Window
         Config.Cpu.ShowTemp = CpuTemp.IsChecked == true;
         Config.Cpu.Style = Math.Max(0, CpuStyle.SelectedIndex);
         Config.Cpu.Color = GetColor(CpuColor);
+        Config.Cpu.Font = (CpuFont.SelectedItem as FontFamily)?.Source ?? "Segoe UI";
         Config.Save();
         _controller.Refresh();
     }
@@ -281,6 +301,7 @@ public partial class MainWindow : Window
         Config.Gpu.ShowTemp = GpuTemp.IsChecked == true;
         Config.Gpu.Style = Math.Max(0, GpuStyle.SelectedIndex);
         Config.Gpu.Color = GetColor(GpuColor);
+        Config.Gpu.Font = (GpuFont.SelectedItem as FontFamily)?.Source ?? "Segoe UI";
         Config.Save();
         _controller.Refresh();
     }
@@ -291,6 +312,7 @@ public partial class MainWindow : Window
         Config.Ram.Enabled = RamEnabled.IsChecked == true;
         Config.Ram.Style = Math.Max(0, RamStyle.SelectedIndex);
         Config.Ram.Color = GetColor(RamColor);
+        Config.Ram.Font = (RamFont.SelectedItem as FontFamily)?.Source ?? "Segoe UI";
         Config.Save();
         _controller.Refresh();
     }

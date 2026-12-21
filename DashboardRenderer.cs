@@ -88,23 +88,46 @@ public static class DashboardRenderer
         return new Point(cx, cy);
     }
 
+    /// <summary>Названия стилей вывода (индекс = GaugeSettings.Style);
+    /// селекторы в главном окне строятся по этому списку.</summary>
+    public static readonly string[] StyleNames =
+    {
+        "Текст", "Шкала", "Кольцо", "Гориз. шкала", "Сегменты", "Сегменты (верт.)",
+        "Бейдж", "Кольцо 360", "Термометр",
+    };
+
+    /// <summary>Установленный шрифт Windows по имени; фолбэк — Segoe UI.</summary>
+    private static FontFamily GetFont(string? name)
+    {
+        if (!string.IsNullOrWhiteSpace(name))
+            foreach (var f in Fonts.SystemFontFamilies)
+                if (string.Equals(f.Source, name, StringComparison.OrdinalIgnoreCase)) return f;
+        return new FontFamily("Segoe UI");
+    }
+
     private static void DrawGauge(DrawingContext dc, GaugeSettings g, string label, int usage, int temp,
         int slot, int w, int h)
     {
         var center = SlotCenter(g, slot, w, h);
         var color = ParseColor(g.Color, Colors.White);
-        int showTemp = g.ShowTemp ? temp : -2; // -2 = скрыть температуру
-
+        int showTemp = g.ShowTemp ? temp : -2;
+        var font = GetFont(g.Font);
         switch (g.Style)
         {
-            case 1: DrawBar(dc, center, slot, color, label, usage, showTemp); break;
-            case 0: DrawTextOnly(dc, center, slot, color, label, usage, showTemp); break;
-            default: DrawRing(dc, center, slot, color, label, usage, showTemp); break;
+            case 1: DrawBar(dc, center, slot, color, label, usage, showTemp, font); break;
+            case 3: DrawHBar(dc, center, slot, color, label, usage, showTemp, font); break;
+            case 4: DrawSeg(dc, center, slot, color, label, usage, showTemp, font, true); break;
+            case 5: DrawSeg(dc, center, slot, color, label, usage, showTemp, font, false); break;
+            case 6: DrawBadge(dc, center, slot, color, label, usage, showTemp, font); break;
+            case 7: DrawRing360(dc, center, slot, color, label, usage, showTemp, font); break;
+            case 8: DrawThermo(dc, center, slot, color, label, usage, showTemp, font); break;
+            case 0: DrawTextOnly(dc, center, slot, color, label, usage, showTemp, font); break;
+            default: DrawRing(dc, center, slot, color, label, usage, showTemp, font); break;
         }
     }
 
     // Кольцевая шкала (270°)
-    private static void DrawRing(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp)
+    private static void DrawRing(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font)
     {
         double k = slot / 140.0;
         double cx = center.X, cy = center.Y;
@@ -124,13 +147,12 @@ public static class DashboardRenderer
         }
 
         string centerText = usage >= 0 ? $"{usage}%" : "--";
-        DrawCentered(dc, centerText, cx, cy - 12 * k, 26 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush);
-        DrawCentered(dc, label, cx, cy + 10 * k, 12 * k, FontWeights.SemiBold, DimBrush);
-        if (temp >= -1) DrawCentered(dc, temp >= 0 ? $"{temp}°C" : "--°C", cx, cy + 26 * k, 11 * k, FontWeights.Normal, DimBrush);
+        DrawCentered(dc, centerText, cx, cy - 12 * k, 26 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), cx, cy + 10 * k, 12 * k, FontWeights.SemiBold, DimBrush, font);
     }
 
     // Вертикальная шкала
-    private static void DrawBar(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp)
+    private static void DrawBar(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font)
     {
         double k = slot / 140.0;
         double barW = 30 * k, barH = slot - 44 * k;
@@ -148,20 +170,118 @@ public static class DashboardRenderer
         }
 
         string valueText = usage >= 0 ? $"{usage}%" : "--";
-        DrawCentered(dc, valueText, center.X, y + barH + 8 * k, 16 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush);
-        DrawCentered(dc, label, center.X, y + barH + 26 * k, 11 * k, FontWeights.SemiBold, DimBrush);
+        DrawCentered(dc, valueText, center.X, y + barH + 8 * k, 16 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), center.X, y + barH + 26 * k, 11 * k, FontWeights.SemiBold, DimBrush, font);
+    }
+
+    // Горизонтальная шкала
+    private static void DrawHBar(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font)
+    {
+        double k = slot / 140.0;
+        double barW = slot - 16 * k, barH = 22 * k;
+        double x = center.X - barW / 2, y = center.Y - barH / 2;
+        var track = new RectangleGeometry(new Rect(x, y, barW, barH), 6 * k, 6 * k);
+        dc.DrawGeometry(TrackBrush, null, track);
+        if (usage >= 0)
+        {
+            double w2 = barW * Math.Clamp(usage, 0, 100) / 100.0;
+            if (w2 > 4 * k)
+                dc.DrawGeometry(new SolidColorBrush(color), null, new RectangleGeometry(new Rect(x, y, w2, barH), 6 * k, 6 * k));
+        }
+        string valueText = usage >= 0 ? $"{usage}%" : "--";
+        DrawCentered(dc, valueText, center.X, y - 12 * k, 16 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), center.X, y + barH + 12 * k, 11 * k, FontWeights.SemiBold, DimBrush, font);
+    }
+
+    // Сегментная шкала (LED-полоска): horizontal — горизонтальная, иначе вертикальная (снизу вверх)
+    private static void DrawSeg(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font, bool horizontal)
+    {
+        const int N = 12;
+        double k = slot / 140.0;
+        int filled = usage >= 0 ? (int)Math.Round(N * Math.Clamp(usage, 0, 100) / 100.0) : 0;
+        double gap = 3 * k;
+        double span = (horizontal ? slot - 24 * k : slot - 56 * k);
+        double cell = Math.Max(2 * k, span / N - gap);
+        var brush = new SolidColorBrush(color);
+        for (int i = 0; i < N; i++)
+        {
+            bool on = horizontal ? i < filled : i >= N - filled;
+            double bx, by;
+            if (horizontal) { bx = center.X - N * (cell + gap) / 2 + i * (cell + gap); by = center.Y - cell / 2; }
+            else { bx = center.X - cell / 2; by = center.Y - N * (cell + gap) / 2 + i * (cell + gap) + 10 * k; }
+            dc.DrawGeometry(on ? brush : TrackBrush, null, new RectangleGeometry(new Rect(bx, by, cell, cell), 2 * k, 2 * k));
+        }
+        string valueText = usage >= 0 ? $"{usage}%" : "--";
+        DrawCentered(dc, valueText, center.X, center.Y - (horizontal ? cell / 2 : N * (cell + gap) / 2) - 12 * k, 16 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), center.X, center.Y + (horizontal ? cell / 2 : N * (cell + gap) / 2) + (horizontal ? 12 * k : 22 * k), 11 * k, FontWeights.SemiBold, DimBrush, font);
+    }
+
+    // Бейдж: скруглённая плашка, закрашенная пропорционально загрузке
+    private static void DrawBadge(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font)
+    {
+        double k = slot / 140.0;
+        double frac = usage >= 0 ? Math.Clamp(usage, 0, 100) / 100.0 : 0;
+        double bw = slot - 8 * k, bh = 40 * k;
+        var rect = new Rect(center.X - bw / 2, center.Y - bh / 2, bw, bh);
+        dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(0x44, color.R, color.G, color.B)), null, new RectangleGeometry(rect, 8 * k, 8 * k));
+        double fw = bw * frac;
+        if (fw > 8 * k)
+            dc.DrawGeometry(new SolidColorBrush(color), null, new RectangleGeometry(new Rect(rect.X, rect.Y, fw, bh), 8 * k, 8 * k));
+        string valueText = usage >= 0 ? $"{usage}%" : "--";
+        DrawCentered(dc, valueText, center.X, center.Y - 5 * k, 18 * k, FontWeights.Bold, Brushes.White, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), center.X, center.Y + 13 * k, 10 * k, FontWeights.SemiBold, Brushes.White, font);
+    }
+
+    // Кольцо 360° (полный круг, заполнение по часовой от верхней точки)
+    private static void DrawRing360(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font)
+    {
+        double k = slot / 140.0;
+        double cx = center.X, cy = center.Y;
+        double r = slot / 2 - 16 * k;
+        double penW = Math.Max(4, 8 * k);
+        var penTrack = new Pen(TrackBrush, penW);
+        var penValue = new Pen(new SolidColorBrush(color), penW) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        dc.DrawGeometry(null, penTrack, new EllipseGeometry(new Point(cx, cy), r, r));
+        if (usage >= 0)
+        {
+            double sweep = 360.0 * Math.Clamp(usage, 0, 100) / 100.0;
+            if (sweep > 1) DrawArc(dc, cx, cy, r, -90, sweep, penValue);
+        }
+        string centerText = usage >= 0 ? $"{usage}%" : "--";
+        DrawCentered(dc, centerText, cx, cy - 8 * k, 24 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), cx, cy + 14 * k, 11 * k, FontWeights.SemiBold, DimBrush, font);
+    }
+
+    // Термометр: трубка с заполнением по загрузке, подпись и температура снизу
+    private static void DrawThermo(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font)
+    {
+        double k = slot / 140.0;
+        double tw = 20 * k, th = slot - 60 * k;
+        double x = center.X - tw / 2, y = center.Y - th / 2;
+        var tube = new RectangleGeometry(new Rect(x, y, tw, th), tw / 2, tw / 2);
+        dc.DrawGeometry(TrackBrush, null, tube);
+        if (usage >= 0)
+        {
+            double fh = th * Math.Clamp(usage, 0, 100) / 100.0;
+            if (fh > tw)
+                dc.DrawGeometry(new SolidColorBrush(color), null, new RectangleGeometry(new Rect(x, y + th - fh, tw, fh), tw / 2, tw / 2));
+        }
+        string valueText = usage >= 0 ? $"{usage}%" : "--";
+        DrawCentered(dc, valueText, center.X, y - 12 * k, 15 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), center.X, y + th + 12 * k, 11 * k, FontWeights.SemiBold, DimBrush, font);
     }
 
     // Только текст
-    private static void DrawTextOnly(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp)
+    private static void DrawTextOnly(DrawingContext dc, Point center, int slot, Color color, string label, int usage, int temp, FontFamily font)
     {
         double k = slot / 140.0;
         string valueText = usage >= 0 ? $"{usage}%" : "--";
-        DrawCentered(dc, valueText, center.X, center.Y - 16 * k, 34 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush);
-        DrawCentered(dc, label, center.X, center.Y + 12 * k, 13 * k, FontWeights.SemiBold, DimBrush);
-        if (temp >= 0)
-            DrawCentered(dc, $"{temp}°C", center.X, center.Y + 30 * k, 12 * k, FontWeights.Normal, DimBrush);
+        DrawCentered(dc, valueText, center.X, center.Y - 16 * k, 34 * k, FontWeights.Bold, usage >= 0 ? new SolidColorBrush(color) : DimBrush, font);
+        DrawCentered(dc, LabelWithTemp(label, temp), center.X, center.Y + 12 * k, 13 * k, FontWeights.SemiBold, DimBrush, font);
     }
+
+    private static string LabelWithTemp(string label, int temp) =>
+        temp >= 0 ? $"{label} · {temp}°C" : label;
 
     private static void DrawArc(DrawingContext dc, double cx, double cy, double r, double startDeg, double sweepDeg, Pen pen)
     {
@@ -181,10 +301,10 @@ public static class DashboardRenderer
         dc.DrawGeometry(null, pen, geo);
     }
 
-    private static void DrawCentered(DrawingContext dc, string text, double cx, double cy, double size, FontWeight weight, Brush brush)
+    private static void DrawCentered(DrawingContext dc, string text, double cx, double cy, double size, FontWeight weight, Brush brush, FontFamily font)
     {
         var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal),
+            new Typeface(font, FontStyles.Normal, weight, FontStretches.Normal),
             size, brush, 1.0);
         dc.DrawText(ft, new Point(cx - ft.Width / 2, cy - ft.Height / 2));
     }

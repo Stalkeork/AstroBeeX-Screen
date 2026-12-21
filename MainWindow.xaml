@@ -138,6 +138,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <CheckBox Grid.Row="0" Grid.Column="0" x:Name="CpuEnabled" Content="Показывать"
@@ -147,11 +148,7 @@
 
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Стиль" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
                         <ComboBox Grid.Row="1" Grid.Column="0" x:Name="CpuStyle" Margin="0,2"
-                                  SelectionChanged="Cpu_Gauge_Changed">
-                            <ComboBoxItem Content="Текст"/>
-                            <ComboBoxItem Content="Шкала"/>
-                            <ComboBoxItem Content="Кольцо"/>
-                        </ComboBox>
+                                  SelectionChanged="Cpu_Gauge_Changed"/>
 
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="Цвет" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
                         <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CpuColor" Margin="0,2"
@@ -160,6 +157,16 @@
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Загрузка" Style="{StaticResource LabelStyle}"/>
                         <TextBlock Grid.Row="2" Grid.Column="0" x:Name="CpuLiveValue" Foreground="#E2E8F0"
                                    Margin="70,4,0,0"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Шрифт" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
+                        <ComboBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" x:Name="CpuFont" Margin="0,2"
+                                  SelectionChanged="Cpu_Gauge_Changed">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </Grid>
                 </GroupBox>
 
@@ -174,6 +181,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <CheckBox Grid.Row="0" Grid.Column="0" x:Name="GpuEnabled" Content="Показывать"
@@ -183,11 +191,7 @@
 
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Стиль" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
                         <ComboBox Grid.Row="1" Grid.Column="0" x:Name="GpuStyle" Margin="0,2"
-                                  SelectionChanged="Gpu_Gauge_Changed">
-                            <ComboBoxItem Content="Текст"/>
-                            <ComboBoxItem Content="Шкала"/>
-                            <ComboBoxItem Content="Кольцо"/>
-                        </ComboBox>
+                                  SelectionChanged="Gpu_Gauge_Changed"/>
 
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="Цвет" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
                         <ComboBox Grid.Row="1" Grid.Column="1" x:Name="GpuColor" Margin="0,2"
@@ -196,6 +200,16 @@
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Загрузка" Style="{StaticResource LabelStyle}"/>
                         <TextBlock Grid.Row="2" Grid.Column="0" x:Name="GpuLiveValue" Foreground="#E2E8F0"
                                    Margin="70,4,0,0"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Шрифт" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
+                        <ComboBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" x:Name="GpuFont" Margin="0,2"
+                                  SelectionChanged="Gpu_Gauge_Changed">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </Grid>
                 </GroupBox>
 
@@ -209,17 +223,14 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <CheckBox Grid.Row="0" Grid.Column="0" x:Name="RamEnabled" Content="Показывать"
                                   Checked="Ram_Gauge_Changed" Unchecked="Ram_Gauge_Changed"/>
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="Стиль" Style="{StaticResource LabelStyle}"/>
                         <ComboBox Grid.Row="0" Grid.Column="1" x:Name="RamStyle" Margin="6,2,0,2"
-                                  SelectionChanged="Ram_Gauge_Changed">
-                            <ComboBoxItem Content="Текст"/>
-                            <ComboBoxItem Content="Шкала"/>
-                            <ComboBoxItem Content="Кольцо"/>
-                        </ComboBox>
+                                  SelectionChanged="Ram_Gauge_Changed"/>
 
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Цвет" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
                         <ComboBox Grid.Row="1" Grid.Column="0" x:Name="RamColor" Margin="0,2"
@@ -228,6 +239,16 @@
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="Загрузка" Style="{StaticResource LabelStyle}"/>
                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RamLiveValue" Foreground="#E2E8F0"
                                    Margin="70,4,0,0"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Шрифт" Style="{StaticResource LabelStyle}" Margin="0,4,8,0"/>
+                        <ComboBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" x:Name="RamFont" Margin="0,2"
+                                  SelectionChanged="Ram_Gauge_Changed">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Source}" FontFamily="{Binding}" Foreground="#E2E8F0"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </Grid>
                 </GroupBox>
 
