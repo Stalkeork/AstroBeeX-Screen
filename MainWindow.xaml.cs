@@ -111,6 +111,18 @@ public partial class MainWindow : Window
 
         LangBox.SelectedIndex = Loc.IsEn ? 1 : 0;
         Loc.Changed += RebuildLocalizedUi;
+
+        Log.Enabled = Config.Logging;
+        LogToggle.IsChecked = Config.Logging;
+    }
+
+    private void LogToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        Log.Enabled = LogToggle.IsChecked == true;
+        Config.Logging = Log.Enabled;
+        Config.Save();
+        Log.Info(Log.Enabled ? "Логирование включено" : "Логирование выключено");
     }
 
     /// <summary>Перестроить карточки элементов и статус под новый язык.</summary>

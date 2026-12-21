@@ -63,6 +63,8 @@ public static class Loc
             "A preset stores the mode, the monitoring elements and the media settings (without the COM port).",
         ["Запускать вместе с Windows (в трей)"] = "Start with Windows (to tray)",
         ["Информация"] = "Information",
+        ["Логирование"] = "Logging",
+        ["Запись служебного лога astrobeexscreen.log"] = "Writes the diagnostic log astrobeexscreen.log",
         ["Свернуть в трей"] = "Minimize to tray",
         ["Выход"] = "Exit",
         // --- карточки элементов мониторинга ---

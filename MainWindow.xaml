@@ -120,7 +120,12 @@
             </Grid>
 
             <Grid Margin="0,10,0,0">
-                <TextBlock Text="Информация" FontSize="11" Foreground="#4A5461"
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Информация" FontSize="11" Foreground="#4A5461"
                            VerticalAlignment="Center" Cursor="Hand"
                            MouseLeftButtonUp="InfoLink_Click">
                     <TextBlock.Style>
@@ -134,7 +139,11 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <ComboBox x:Name="LangBox" Width="60" HorizontalAlignment="Right"
+                <CheckBox Grid.Column="1" x:Name="LogToggle" Content="Логирование"
+                          FontSize="11" Foreground="#9AA5B1" VerticalAlignment="Center"
+                          Margin="0,0,8,0" Checked="LogToggle_Changed" Unchecked="LogToggle_Changed"
+                          ToolTip="Запись служебного лога astrobeexscreen.log"/>
+                <ComboBox Grid.Column="2" x:Name="LangBox" Width="60"
                           VerticalAlignment="Center" SelectionChanged="Lang_Changed">
                     <ComboBoxItem Content="RU"/>
                     <ComboBoxItem Content="EN"/>

@@ -7,6 +7,7 @@
   "StartWithWindows": false,
   "Overlay": true,
   "Language": "ru",
+  "Logging": true,
   "Cpu": {
     "Enabled": true,
     "Style": 6,
