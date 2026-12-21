@@ -606,9 +606,12 @@ public partial class MediaCropWindow : Window
         else SetStatus("Ошибка: " + err);
     }
 
-    /// <summary>Создаёт две оптимизированные копии в папку mediaoptimized:
+    /// <summary>Создаёт оптимизированную копию в папку mediaoptimized:
     /// .full — исходные пропорции, уменьшенные разрешение/качество;
-    /// .fit — подогнана под экран по выделенной области (чёрные поля при выходе за файл).
+    /// .fit — подогнана под экран по выделенной области (чёрные поля при
+    /// выходе за файл) — только когда область НЕ «вся картинка»; при «вся
+    /// картинка» создаётся лишь .full, а устаревший .fit удаляется (иначе
+    /// в папке лежат две копии одного и того же файла).
     /// Частота кадров сохраняется как в оригинале.</summary>
     private void Optimize_Click(object sender, RoutedEventArgs e)
     {
@@ -618,13 +621,14 @@ public partial class MediaCropWindow : Window
         if (ffmpeg == null) { SetStatus("ffmpeg не найден. Укажите путь в config.json (Media.FfmpegPath)."); return; }
 
         NormalizeSelection();
-        CropRect? area = IsFullFrame
+        bool fullOnly = IsFullFrame;
+        CropRect? area = fullOnly
             ? null
-            : new CropRect { Enabled = true, X = (int)_sel.X, Y = (int)_sel.Y, W = (int)_sel.Width, H = (int)_sel.Height };
+            : new CropRect { Enabled = true, X = (int)_sel.X, Y = (int)_sel.Y, W = (int)_sel.Width, H = (int)_sel.Height, Ver = 2 };
         int sw = _src.PixelWidth, sh = _src.PixelHeight;
         string outDir = _cfg.GetOptimizedDir();
 
-        SetStatus("Создание оптимизированных копий…");
+        SetStatus(fullOnly ? "Создание оптимизированной копии…" : "Создание оптимизированных копий…");
         OptimizeButton.IsEnabled = false;
         System.Threading.Tasks.Task.Run(() =>
         {
@@ -632,15 +636,23 @@ public partial class MediaCropWindow : Window
             string fit = Ffmpeg.OutPathFor(file, outDir, ".fit");
             int q = Math.Clamp(_cfg.Media.OptimizeQuality, 50, 100);
             bool okFull = Ffmpeg.OptimizeFull(ffmpeg, file, full, 480, q);
-            bool okFit = Ffmpeg.OptimizeFit(ffmpeg, file, fit, area, sw, sh, 320, 240, q);
+            bool okFit = true;
+            if (fullOnly)
+            {
+                // «вся картинка»: fit не нужна — убираем возможную старую
+                if (File.Exists(fit)) { try { File.Delete(fit); } catch { } }
+            }
+            else
+                okFit = Ffmpeg.OptimizeFit(ffmpeg, file, fit, area, sw, sh, 320, 240, q);
             Dispatcher.BeginInvoke(() =>
             {
                 OptimizeButton.IsEnabled = true;
                 if (okFull && okFit)
                 {
                     long kb1 = new FileInfo(full).Length / 1024;
-                    long kb2 = new FileInfo(fit).Length / 1024;
-                    SetStatus($"Готово: {Path.GetFileName(full)} ({kb1} КБ) и {Path.GetFileName(fit)} ({kb2} КБ) → {outDir}");
+                    SetStatus(fullOnly
+                        ? $"Готово: {Path.GetFileName(full)} ({kb1} КБ) → {outDir}. Копия fit не создавалась (вся картинка)."
+                        : $"Готово: {Path.GetFileName(full)} ({kb1} КБ) и {Path.GetFileName(fit)} ({new FileInfo(fit).Length / 1024} КБ) → {outDir}");
                     Saved?.Invoke();
                 }
                 else
