@@ -36,6 +36,13 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _controller = controller;
+        // иконка окна из XaiBeese
+        try
+        {
+            Icon = new System.Windows.Media.Imaging.BitmapImage(
+                new System.Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "app.png")));
+        }
+        catch { /* иконка не найдена — остаётся дефолтная */ }
         // при старте с английским языком переводим статические надписи XAML
         Loaded += (_, _) => { if (Loc.IsEn) Loc.ApplyTo(this); };
 

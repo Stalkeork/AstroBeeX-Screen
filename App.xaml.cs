@@ -152,45 +152,19 @@ public partial class App : Application
         Shutdown();
     }
 
-    /// <summary>Простая иконка: тёмный скруглённый квадрат с оранжевой дугой.</summary>
+    /// <summary>Иконка приложения (XaiBeese) из app.ico; фолбэк — системная.</summary>
     private static System.Drawing.Icon CreateTrayIcon()
     {
-        var size = 32;
-        var dv = new DrawingVisual();
-        using (var dc = dv.RenderOpen())
+        try
         {
-            var bg = new SolidColorBrush(Color.FromRgb(0x14, 0x18, 0x1E));
-            dc.DrawRoundedRectangle(bg, null, new Rect(0, 0, size, size), 6, 6);
-            var pen = new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x35)), 3)
-            { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            var geo = new StreamGeometry();
-            using (var c = geo.Open())
-            {
-                double cx = size / 2.0, cy = size / 2.0, r = 10;
-                Point P(double deg)
-                {
-                    double rad = deg * Math.PI / 180;
-                    return new Point(cx + r * Math.Cos(rad), cy + r * Math.Sin(rad));
-                }
-                c.BeginFigure(P(135), false, false);
-                c.ArcTo(P(135 + 270), new Size(r, r), 0, true, SweepDirection.Clockwise, true, false);
-            }
-            geo.Freeze();
-            dc.DrawGeometry(null, pen, geo);
+            return new System.Drawing.Icon(
+                System.IO.Path.Combine(AppContext.BaseDirectory, "app.ico"),
+                new System.Drawing.Size(32, 32));
         }
-        var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-        rtb.Render(dv);
-        rtb.Freeze();
-        int stride = size * 4;
-        var bmp = new System.Drawing.Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-        var data = new byte[stride * size];
-        rtb.CopyPixels(data, stride, 0);
-        var rect = new System.Drawing.Rectangle(0, 0, size, size);
-        var bd = bmp.LockBits(rect, System.Drawing.Imaging.ImageLockMode.WriteOnly,
-            System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-        System.Runtime.InteropServices.Marshal.Copy(data, 0, bd.Scan0, data.Length);
-        bmp.UnlockBits(bd);
-        return System.Drawing.Icon.FromHandle(bmp.GetHicon());
+        catch
+        {
+            return System.Drawing.SystemIcons.Application;
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
