@@ -95,7 +95,9 @@ public sealed class CyberFrame : Border
         var stripe = new LinearGradientBrush(Color.FromArgb(0x00, a.R, a.G, a.B), mid.Color, 90);
         dc.DrawRectangle(stripe, null, new Rect(4, 8, 2, h - 16));
 
-        // бегущие точки и короткие полосы по периметру
+        // бегущие точки и короткие полосы по периметру — только у активной
+        // секции; неактивные рамки остаются «чистыми» (без точек)
+        if (!IsSectionActive()) return;
         double per = 2 * (w + h);
         Point PointAt(double u)
         {
