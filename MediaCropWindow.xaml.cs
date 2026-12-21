@@ -664,6 +664,46 @@ public partial class MediaCropWindow : Window
         });
     }
 
+    /// <summary>Отдельная кнопка «Создать fit»: создаёт ТОЛЬКО копию .fit
+    /// (подгонка под экран по выделенной области; при «вся картинка» —
+    /// вписка всего кадра в 320x240 с чёрными полями). Копию .full не трогает
+    /// и не пересоздаёт — fit можно сделать позже, уже после full.</summary>
+    private void OptimizeFitOnly_Click(object sender, RoutedEventArgs e)
+    {
+        var file = FilePathBox.Text.Trim();
+        if (_src == null || file.Length == 0 || !File.Exists(file)) { SetStatus("Нет файла."); return; }
+        var ffmpeg = Ffmpeg.Find(_cfg.Media.FfmpegPath);
+        if (ffmpeg == null) { SetStatus("ffmpeg не найден. Укажите путь в config.json (Media.FfmpegPath)."); return; }
+
+        NormalizeSelection();
+        bool full = IsFullFrame;
+        CropRect? area = full
+            ? null
+            : new CropRect { Enabled = true, X = (int)_sel.X, Y = (int)_sel.Y, W = (int)_sel.Width, H = (int)_sel.Height, Ver = 2 };
+        int sw = _src.PixelWidth, sh = _src.PixelHeight;
+        string outDir = _cfg.GetOptimizedDir();
+
+        SetStatus("Создание копии fit…");
+        FitButton.IsEnabled = false;
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            string fit = Ffmpeg.OutPathFor(file, outDir, ".fit");
+            int q = Math.Clamp(_cfg.Media.OptimizeQuality, 50, 100);
+            bool okFit = Ffmpeg.OptimizeFit(ffmpeg, file, fit, area, sw, sh, 320, 240, q);
+            Dispatcher.BeginInvoke(() =>
+            {
+                FitButton.IsEnabled = true;
+                if (okFit)
+                {
+                    SetStatus($"Готово: {Path.GetFileName(fit)} ({new FileInfo(fit).Length / 1024} КБ) → {outDir}");
+                    Saved?.Invoke();
+                }
+                else
+                    SetStatus("Ошибка конвертации копии fit. Смотрите astroscreen.log");
+            });
+        });
+    }
+
     private void SetStatus(string text) => CropStatus.Text = text;
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
