@@ -127,6 +127,7 @@ public partial class MainWindow : Window
 
     private UIElement MakeElementRow(GaugeSettings g)
     {
+        var frame = new CyberFrame { Accent = DashboardRenderer.ParseColor(g.Color, Colors.Cyan) };
         var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
         for (int c = 0; c < 6; c++)
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = c == 4 ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
@@ -165,7 +166,12 @@ public partial class MainWindow : Window
         var color = new ComboBox { Width = 110, Margin = new Thickness(0, 2, 4, 0) };
         foreach (var (hex, name) in ColorPresets) color.Items.Add(new ComboBoxItem { Content = $"{name} ({hex})" });
         SelectColor(color, g.Color);
-        color.SelectionChanged += (_, _) => { g.Color = GetColor(color); SaveGauge(g); };
+        color.SelectionChanged += (_, _) =>
+        {
+            g.Color = GetColor(color);
+            frame.Accent = DashboardRenderer.ParseColor(g.Color, Colors.Cyan);
+            SaveGauge(g);
+        };
         Set(color, 1, 0);
 
         var temp = new CheckBox { IsChecked = g.ShowTemp, Content = "t°", ToolTip = "Температура", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
@@ -208,7 +214,8 @@ public partial class MainWindow : Window
         Grid.SetRow(tune, 2); Grid.SetColumn(tune, 0); Grid.SetColumnSpan(tune, 6);
         grid.Children.Add(tune);
 
-        return grid;
+        frame.Child = grid;
+        return frame;
     }
 
     private void SaveGauge(GaugeSettings g)
