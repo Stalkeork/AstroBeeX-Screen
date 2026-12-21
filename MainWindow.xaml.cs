@@ -217,10 +217,18 @@ public partial class MainWindow : Window
         temp.Unchecked += (_, _) => { g.ShowTemp = false; SaveGauge(g); };
         Set(temp, 1, 1);
 
-        var font = new ComboBox { Margin = new Thickness(0, 2, 0, 0), ItemTemplate = (DataTemplate)FindResource("FontPreviewTemplate") };
+        // Фиксированная ширина: Auto-колонка под требуемую ширину имени шрифта
+        // («UNDERGROUND(FONT BY LYAJKA)' и т.п.) раскрывала сетку и выталкивала
+        // ✕ удаления за рамку карточки. Раскрывающийся список — шире (MinWidth).
+        var font = new ComboBox { Width = 120, Margin = new Thickness(0, 2, 0, 0), ItemTemplate = (DataTemplate)FindResource("FontPreviewTemplate"), ToolTip = g.Font };
         font.ItemsSource = FontFamilies;
         font.SelectedItem = FontFamilies.FirstOrDefault(f => string.Equals(f.Source, g.Font, StringComparison.OrdinalIgnoreCase)) ?? FontFamilies[0];
-        font.SelectionChanged += (_, _) => { if (font.SelectedItem is FontFamily f) { g.Font = f.Source; SaveGauge(g); } };
+        font.SelectionChanged += (_, _) => { if (font.SelectedItem is FontFamily f) { g.Font = f.Source; font.ToolTip = f.Source; SaveGauge(g); } };
+        font.DropDownOpened += (_, _) =>
+        {
+            if (font.Template.FindName("PART_Popup", font) is System.Windows.Controls.Primitives.Popup popup)
+                popup.MinWidth = 280;
+        };
         Set(font, 1, 2);
 
         // третья строка: интенсивность / яркость / размер
