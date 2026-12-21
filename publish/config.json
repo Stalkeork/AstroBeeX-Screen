@@ -1,5 +1,5 @@
 {
-  "Mode": "media",
+  "Mode": "static",
   "Brightness": 80,
   "Rotation": 0,
   "JpegQuality": 90,
@@ -13,7 +13,9 @@
     "ShowTemp": true,
     "Position": 0,
     "GridX": 0,
-    "GridY": 2
+    "GridY": 2,
+    "FreeX": 40,
+    "FreeY": 40
   },
   "Gpu": {
     "Enabled": true,
@@ -22,7 +24,9 @@
     "ShowTemp": true,
     "Position": 1,
     "GridX": 3,
-    "GridY": 2
+    "GridY": 2,
+    "FreeX": 200,
+    "FreeY": 40
   },
   "Ram": {
     "Enabled": false,
@@ -31,13 +35,15 @@
     "ShowTemp": true,
     "Position": 0,
     "GridX": 3,
-    "GridY": 1
+    "GridY": 1,
+    "FreeX": 120,
+    "FreeY": 40
   },
   "Media": {
     "Folder": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized",
-    "IntervalSec": 5,
-    "Shuffle": false,
-    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\0db858855322d1d37987c60eb49f8794.fit.mp4",
+    "IntervalSec": 60,
+    "Shuffle": true,
+    "StaticFile": "K:\\JLcustom\\AstroScreen\\publish\\mediaoptimized\\30e40970547e0eaf76518b68a0755808.fit.mp4",
     "VideoFps": 0,
     "FpsCap": 60,
     "FfmpegPath": "",
