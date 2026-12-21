@@ -1,6 +1,7 @@
 bin/
 obj/
 *.log
+*.pdb
+XaiBeese.png
 publish/*
-!publish/config.json
 
