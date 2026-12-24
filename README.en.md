@@ -7,7 +7,7 @@ live **CPU / GPU / RAM / VRAM** metrics on the cooler's display
 (Jungle Leopard Astroshel V2G, USB `VID_264A&PID_233D`, 240×320 panel).
 
 The app renders frames natively in the panel proportions and compensates the
-device rotation, so the picture is never squashed.
+device rotation, so the picture is never squashed. Does not require administrative previleges.
 
 ![Main window (EN)](docs/screenshot_en.png)
 ![About window](docs/screenshot_about.png)
@@ -31,7 +31,6 @@ device rotation, so the picture is never squashed.
 - **Presets** — save/restore mode, monitoring elements and media settings.
 - **RU / EN interface** — language selector in the left column, stored in
   `config.json`.
-- Cyberpunk settings UI with animated neon frames.
 
 ![Media converter](docs/screenshot_crop_en.png)
 
