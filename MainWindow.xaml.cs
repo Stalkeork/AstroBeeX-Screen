@@ -65,6 +65,20 @@ public partial class MainWindow : Window
         _liveTimer.Tick += (_, _) => UpdateLiveValues();
         _liveTimer.Start();
 
+        // Debounce for the brightness slider: during dragging ValueChanged
+        // fires in a barrage, and each command to the device holds the send
+        // gate for up to 2 seconds waiting for confirmation — the video's
+        // frames get starved and the screen freezes. Send once, after the
+        // slider has come to rest.
+        _brightTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _brightTimer.Tick += (_, _) =>
+        {
+            _brightTimer.Stop();
+            if (_brightPending < 0) return;
+            int v = _brightPending; _brightPending = -1;
+            Task.Run(() => _controller.ApplyBrightness(v));
+        };
+
         Closing += (_, e) =>
         {
             // закрытие окна — только в трей
@@ -444,6 +458,9 @@ public partial class MainWindow : Window
         _controller.Refresh();
     }
 
+    private int _brightPending = -1;
+    private DispatcherTimer? _brightTimer;
+
     private void Brightness_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_initializing) return;
@@ -451,7 +468,8 @@ public partial class MainWindow : Window
         BrightnessValue.Text = v.ToString();
         Config.Brightness = v;
         Config.Save();
-        Task.Run(() => { if (_controller.IsConnected) _controller.ApplyBrightness(v); });
+        _brightPending = v;
+        _brightTimer?.Start();
     }
 
     private void Quality_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)

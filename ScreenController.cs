@@ -491,9 +491,19 @@ public sealed class ScreenController : IDisposable
 
     public Task ReconnectAsyncPublic() => ReconnectAsync();
 
+    private DateTime _brightLogAt = DateTime.MinValue;
     public void ApplyBrightness(int value)
     {
-        if (_lcd.IsOpen) _lcd.SetBrightness(value);
+        if (!_lcd.IsOpen) return;
+        bool ok = _lcd.SetBrightness(value);
+        // при перетаскивании ползунка ValueChanged летит пачками — логируем
+        // результат не чаще раза в секунду, иначе лог захлебывается
+        if ((DateTime.Now - _brightLogAt).TotalSeconds >= 1)
+        {
+            _brightLogAt = DateTime.Now;
+            Log.Info(ok ? $"LCD: яркость -> {value} (подтверждено)"
+                        : $"LCD: яркость -> {value} (нет подтверждения)");
+        }
     }
 
     public void ApplyRotation()
