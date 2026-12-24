@@ -38,7 +38,8 @@ device rotation, so the picture is never squashed. Does not require administrati
 
 1. Install the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
 2. Run `AstroBeeXScreen.exe` (or `Запуск.bat`).
-3. Plug the cooler in over USB — the port is detected automatically.
+3. The port is detected automatically — the cooler is already plugged into
+   the motherboard USB header inside the case.
    Close the original JungleLeopard first: both apps cannot hold the COM
    port at the same time.
 
